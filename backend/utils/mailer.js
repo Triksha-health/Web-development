@@ -1,8 +1,8 @@
 const nodemailer = require('nodemailer');
 
 /**
- * One place for sending email. Uses the same SMTP settings as the sign-up
- * OTP emails (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, FROM_EMAIL).
+ * One place for sending email. Needs SMTP_HOST, SMTP_PORT, SMTP_USER,
+ * SMTP_PASS and FROM_EMAIL to be set.
  *
  * Sending never throws. If email is not set up, or the mail server refuses,
  * the caller gets { sent: false } and carries on: a waitlist signup or a
