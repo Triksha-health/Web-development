@@ -12,10 +12,8 @@ import TermsPage from "./pages/TermsPage";
 import PrivateAdminRoute from "./pages/PrivateAdminRoute";
 import { initAnalytics } from "./lib/analytics";
 
-// Everything else is no longer linked from the site, and is loaded only
-// when someone opens its URL. This keeps the homepage bundle small.
-const TeamsPage = lazy(() => import("./pages/TeamsPage"));
-const AboutPage = lazy(() => import("./pages/AboutPage"));
+// The team pages are not linked from the site, and are loaded only when
+// someone opens their address. This keeps the homepage bundle small.
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage"));
 const AdminWaitlist = lazy(() => import("./pages/AdminWaitlist"));
 
@@ -32,8 +30,9 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="privacy" element={<PrivacyPolicy />} />
         <Route path="terms" element={<TermsPage />} />
-        <Route path="teams" element={<TeamsPage />} />
-        <Route path="about" element={<AboutPage />} />
+        {/* Old addresses: the story and the team now live on the homepage. */}
+        <Route path="teams" element={<Navigate to="/#about" replace />} />
+        <Route path="about" element={<Navigate to="/#about" replace />} />
       </Route>
 
       {/* Admin Routes */}

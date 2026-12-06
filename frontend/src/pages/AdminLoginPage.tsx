@@ -1,167 +1,116 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-import axios from "axios";
-import { motion, easeOut } from "framer-motion";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { API_BASE } from "../lib/api";
 
-function AdminLoginPage() {
+const TOKEN_KEY = "triksha_admin_token";
+
+const fieldClass =
+  "w-full rounded-lg border border-[rgb(var(--field-border))] bg-white px-[18px] py-4 text-[17px] text-[#14202E] placeholder:text-[#6B7480] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600";
+
+/** Sign-in for the team. Not linked from the site; opened by its address. */
+export default function AdminLoginPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
 
-  interface AdminLoginResponse {
-    token: string;
-    // Add other fields if needed
-  }
+  // Already signed in: go straight to the list.
+  if (localStorage.getItem(TOKEN_KEY)) return <Navigate to="/admin/waitlist" replace />;
 
-  interface AdminLoginPayload {
-    email: string;
-    password: string;
-  }
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-
+    setLoading(true);
     try {
-      const res = await axios.post<AdminLoginResponse, { data: AdminLoginResponse }, AdminLoginPayload>(
-        `${API_BASE}/api/admin/login`,
-        {
-          email,
-          password,
-        }
-      );
-
-      localStorage.setItem("triksha_admin_token", res.data.token);
-      navigate("/admin/waitlist");
-    } catch (err) {
-      setError("Invalid admin credentials");
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { token: string };
+        localStorage.setItem(TOKEN_KEY, data.token);
+        navigate("/admin/waitlist");
+      } else if (res.status === 401) {
+        setError("That email or password is not right.");
+      } else if (res.status === 429) {
+        setError("Too many attempts. Please wait a few minutes and try again.");
+      } else {
+        setError("We could not sign you in just now. Please try again.");
+      }
+    } catch {
+      setError("The server did not answer. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Animation variants for container
-  // Use "easeOut" for the ease property
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { duration: 0.6, ease: easeOut },
-    },
-  };
-
-  // Animation variants for form elements
-  const formElementVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: easeOut },
-    },
-  };
-
-  // Animation variants for button
-  const buttonVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: easeOut },
-    },
-    hover: {
-      scale: 1.03,
-      transition: { duration: 0.2 },
-    },
-  };
-
   return (
-    <motion.div
-      className="min-h-screen bg-gray-100 flex flex-col justify-center py-12 px-6 lg:px-8"
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-    >
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <motion.h2 className="text-center text-3xl font-bold text-gray-900" variants={formElementVariants}>
-          Admin Login
-        </motion.h2>
+    <div className="theme-light flex min-h-screen items-center bg-canvas text-ink-900">
+      <div className="site-wrap flex justify-center py-12">
+        <form onSubmit={onSubmit} className="flex w-full max-w-[440px] flex-col gap-3.5">
+          <p className="section-label">Team only</p>
+          <h1 className="h-display pb-4">Sign in</h1>
+
+          <label htmlFor="admin-email" className="text-sm font-semibold">
+            Email address
+          </label>
+          <input
+            id="admin-email"
+            type="email"
+            name="email"
+            autoComplete="username"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={fieldClass}
+          />
+
+          <div className="flex items-baseline justify-between pt-1">
+            <label htmlFor="admin-password" className="text-sm font-semibold">
+              Password
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-pressed={showPassword}
+              className="text-link text-sm font-semibold"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
+          <input
+            id="admin-password"
+            type={showPassword ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-describedby="admin-status"
+            className={fieldClass}
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="cta cta-blue mt-3 !py-4 !text-[17px] disabled:cursor-wait disabled:opacity-70"
+          >
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+
+          <p id="admin-status" role="status" aria-live="polite" className="min-h-[1.5em] text-[15px] font-semibold text-[#9B1C1C]">
+            {error || (loading ? <span className="font-normal text-muted">This can take up to half a minute if the server was resting.</span> : null)}
+          </p>
+
+          <Link to="/" className="text-link self-start text-[15px] font-semibold">
+            Back to the website
+          </Link>
+        </form>
       </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <motion.div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10" variants={formElementVariants}>
-          {error && (
-            <motion.div className="mb-4 bg-red-100 text-red-600 p-3 rounded" variants={formElementVariants}>
-              {error}
-            </motion.div>
-          )}
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <motion.div variants={formElementVariants}>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Admin Email
-              </label>
-              <div className="relative mt-1">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 pr-3 py-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="admin@example.com"
-                />
-              </div>
-            </motion.div>
-
-            <motion.div variants={formElementVariants}>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="relative mt-1">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
-                </div>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-12 py-2 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400" />
-                  ) : (
-                    <Eye className="h-5 w-5 text-gray-400" />
-                  )}
-                </button>
-              </div>
-            </motion.div>
-
-            <motion.div variants={buttonVariants} whileHover="hover">
-              <button
-                type="submit"
-                className="w-full bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              >
-                Login as Admin
-              </button>
-            </motion.div>
-          </form>
-        </motion.div>
-      </div>
-    </motion.div>
+    </div>
   );
 }
-
-export default AdminLoginPage;
