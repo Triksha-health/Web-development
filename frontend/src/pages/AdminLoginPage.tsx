@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import axios from "axios";
 import { motion, easeOut } from "framer-motion";
@@ -88,12 +88,6 @@ function AdminLoginPage() {
         <motion.h2 className="text-center text-3xl font-bold text-gray-900" variants={formElementVariants}>
           Admin Login
         </motion.h2>
-        <motion.p className="text-center text-sm text-gray-600 mt-2" variants={formElementVariants}>
-          Not an admin?{" "}
-          <Link to="/signin" className="text-primary-600 hover:text-primary-700 font-medium">
-            Go to User Login
-          </Link>
-        </motion.p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
