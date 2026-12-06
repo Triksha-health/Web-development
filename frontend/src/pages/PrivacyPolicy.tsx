@@ -42,12 +42,14 @@ const sections: LegalSection[] = [
             <strong>Communication content:</strong> emails or messages you send us.
           </li>
           <li>
-            <strong>Basic technical data:</strong> privacy-friendly analytics (page views,
-            referrer) via{" "}
-            <a href="https://umami.is/privacy" rel="noopener">
-              Umami
-            </a>
-            . No cookies, no cross-site tracking, no personally identifying analytics.
+            <strong>Basic visit counts:</strong> we count visits to this website ourselves,
+            on our own server. For each page view we record the page, the website you came
+            from, whether you used a phone, tablet or computer, and a short anonymous code
+            that changes every day. We do not store your IP address, and the code cannot be
+            used to identify you or to follow you from one day to the next. No cookies, no
+            cross-site tracking, and nothing is shared with an analytics company. If your
+            browser sends a “Do Not Track” or Global Privacy Control signal, we do not count
+            your visit. These records are deleted after 13 months.
           </li>
         </ul>
         <p>

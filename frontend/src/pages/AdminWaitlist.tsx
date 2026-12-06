@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_BASE } from "../lib/api";
+import TrendChart from "../components/admin/TrendChart";
 
 interface Signup {
   email: string;
@@ -20,27 +21,171 @@ interface WaitlistData {
   byAudience: { self: number; family: number; clinician: number; unknown: number };
   items: Signup[];
 }
+interface Ranked {
+  name: string;
+  visitors: number;
+}
+interface Day {
+  day: string;
+  visitors: number;
+  views: number;
+}
+interface Analytics {
+  days: number;
+  visitors: number;
+  views: number;
+  signups: number;
+  today: Day;
+  daily: Day[];
+  pages: Ranked[];
+  sources: Ranked[];
+  devices: Ranked[];
+  countingSince: string | null;
+  previous: { visitors: number; views: number; signups: number } | null;
+}
 
 const AUDIENCE: Record<string, string> = { self: "Myself", family: "A family member", clinician: "A clinician" };
+const DEVICE: Record<string, string> = { mobile: "Phone", tablet: "Tablet", desktop: "Computer" };
+const PAGE: Record<string, string> = { "/": "Home", "/privacy": "Privacy policy", "/terms": "Terms of use" };
+const RANGES = [7, 30, 90];
 const TOKEN_KEY = "triksha_admin_token";
 
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Not recorded";
+const dayLabel = (day: string) =>
+  new Date(`${day}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const num = (n: number) => n.toLocaleString("en-IN");
+
+const muted = "text-[color:var(--a-mute)]";
+const soft = "text-[color:var(--a-soft)]";
+
+/** Change against the period before, as a whole percentage. Null when there is nothing to compare with. */
+function change(now: number, before: number | undefined | null): number | null {
+  if (before === undefined || before === null || before === 0) return null;
+  return Math.round(((now - before) / before) * 100);
+}
+
+function Delta({ pct, days }: { pct: number | null; days: number }) {
+  if (pct === null) return null;
+  const up = pct > 0;
+  const flat = pct === 0;
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+      <span
+        className={`a-mono inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+          flat ? "bg-white/10 text-[color:var(--a-soft)]" : up ? "bg-[#2FB28C]/20 text-[#7FE3C4]" : "bg-[#E5674F]/20 text-[#FFB4A8]"
+        }`}
+      >
+        <span aria-hidden="true">{flat ? "•" : up ? "▲" : "▼"}</span>
+        {flat ? "No change" : `${up ? "Up" : "Down"} ${Math.abs(pct)}%`}
+      </span>
+      <span className={muted}>vs previous {days} days</span>
+    </span>
+  );
+}
+
+function Stat({ title, value, note, dot, children }: { title: string; value: string; note?: string; dot?: string; children?: React.ReactNode }) {
+  return (
+    <div className="glass-panel flex flex-col gap-3.5 p-6">
+      <dt className="a-kicker flex items-center gap-2">
+        {dot && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full" style={{ background: dot }} />}
+        {title}
+      </dt>
+      <dd className="a-figure">{value}</dd>
+      {(note || children) && (
+        <dd className={`flex flex-col gap-1.5 text-[13px] ${muted}`}>
+          {children}
+          {note && <span>{note}</span>}
+        </dd>
+      )}
+    </div>
+  );
+}
+
+/** A ranked list where each row carries a thin bar for its share of the largest. */
+function BarList({ title, rows, names, empty }: { title: string; rows: Ranked[]; names?: Record<string, string>; empty: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.visitors));
+  const total = rows.reduce((sum, r) => sum + r.visitors, 0) || 1;
+  return (
+    <section className="glass-panel flex flex-col gap-5 p-6">
+      <h3 className="a-kicker">{title}</h3>
+      {rows.length === 0 && <p className={`text-[15px] ${muted}`}>{empty}</p>}
+      <ul className="flex flex-col gap-4">
+        {rows.map((r) => (
+          <li key={r.name} className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="truncate text-[15px] font-medium text-[color:var(--a-text)]">{names?.[r.name] ?? r.name}</span>
+              <span className="flex flex-none items-baseline gap-2.5">
+                <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
+                <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${Math.max(2, (r.visitors / max) * 100)}%`, background: "linear-gradient(90deg, #1B6BC9, #6FB0F2)" }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Each device keeps its own colour, whatever its rank.
+const DEVICE_COLOR: Record<string, string> = { mobile: "var(--a-blue)", desktop: "var(--a-amber)", tablet: "var(--a-teal)" };
+
+/** Share of visitors by device, as one divided bar with a key underneath. */
+function DeviceShare({ rows }: { rows: Ranked[] }) {
+  const total = rows.reduce((sum, r) => sum + r.visitors, 0);
+  return (
+    <section className="glass-panel flex flex-col gap-5 p-6">
+      <h3 className="a-kicker">Devices</h3>
+      {total === 0 && <p className={`text-[15px] ${muted}`}>No visits yet.</p>}
+      {total > 0 && (
+        <>
+          <div className="flex h-3 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={rows.map((r) => `${DEVICE[r.name] ?? r.name} ${Math.round((r.visitors / total) * 100)}%`).join(", ")}>
+            {rows.map((r) => (
+              <span key={r.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(r.visitors / total) * 100}%`, background: DEVICE_COLOR[r.name] }} />
+            ))}
+          </div>
+          <ul className="flex flex-col gap-3.5">
+            {rows.map((r) => (
+              <li key={r.name} className="flex items-baseline justify-between gap-4">
+                <span className="flex items-center gap-2.5 text-[15px] font-medium text-[color:var(--a-text)]">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 flex-none rounded-[3px]" style={{ background: DEVICE_COLOR[r.name] }} />
+                  {DEVICE[r.name] ?? r.name}
+                </span>
+                <span className="flex flex-none items-baseline gap-2.5">
+                  <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
+                  <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
 
 /**
- * Private page for the team: who has joined the waitlist, and messages sent
- * through the pilot contact form. Needs the admin sign-in.
+ * Private page for the team: visitor numbers, who has joined the waitlist,
+ * and messages sent through the pilot contact form. Needs the admin sign-in.
  */
 export default function AdminWaitlist() {
   const navigate = useNavigate();
   const [waitlist, setWaitlist] = useState<WaitlistData | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [analyticsState, setAnalyticsState] = useState<"loading" | "ok" | "unavailable">("loading");
+  const [days, setDays] = useState(30);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const headers = { Authorization: `Bearer ${token}` };
+    const headers = { Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}` };
     let cancelled = false;
     (async () => {
       try {
@@ -70,6 +215,30 @@ export default function AdminWaitlist() {
     };
   }, [navigate]);
 
+  // Visitor numbers load on their own, so a problem there never hides the list.
+  useEffect(() => {
+    let cancelled = false;
+    setAnalyticsState((s) => (s === "ok" ? s : "loading"));
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/analytics?days=${days}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}` },
+        });
+        if (!res.ok) throw new Error("bad response");
+        const data = (await res.json()) as Analytics;
+        if (!cancelled) {
+          setAnalytics(data);
+          setAnalyticsState("ok");
+        }
+      } catch {
+        if (!cancelled) setAnalyticsState("unavailable");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [days]);
+
   // The file needs the sign-in too, so it is fetched here and handed to the
   // browser as a download, instead of being a plain link.
   const downloadCsv = async () => {
@@ -98,81 +267,161 @@ export default function AdminWaitlist() {
     navigate("/admin/login", { replace: true });
   };
 
-  const stat = "flex flex-col gap-1 border-t border-line pt-4";
+  const rate =
+    analytics && analytics.visitors > 0 ? `${((analytics.signups / analytics.visitors) * 100).toFixed(1)}%` : "No data";
+
+
+  const h2 = "a-title text-[clamp(26px,2.4vw,34px)]";
+  const th = "a-kicker px-6 py-3 !text-[10.5px] !text-[color:var(--a-mute)]";
 
   return (
-    <div className="theme-light min-h-screen bg-canvas text-ink-900">
-      <div className="site-wrap flex flex-col gap-12 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <p className="section-label">Team only</p>
-            <h1 className="h-display">Waitlist and messages</h1>
+    <div className="admin-stage">
+      <div className="site-wrap flex flex-col gap-12 py-8 lg:py-10">
+        <header className="glass-panel flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-5">
+            <Link to="/" aria-label="Triksha home" className="flex-none">
+              <img src="/img/logo-triksha-on-dark.webp" alt="Triksha" width={472} height={219} className="h-[44px] w-auto" />
+            </Link>
+            <span aria-hidden="true" className="hidden h-9 w-px bg-white/15 sm:block" />
+            <div className="flex flex-col gap-0.5">
+              <h1 className="a-title text-[19px]">Team dashboard</h1>
+              <p className="a-kicker !text-[10.5px] !text-[color:var(--a-mute)]">Private · team only</p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={downloadCsv} disabled={downloading || !waitlist} className="cta cta-blue !px-5 !py-3 !text-[15px] disabled:opacity-60">
-              {downloading ? "Preparing…" : "Download spreadsheet"}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={downloadCsv} disabled={downloading || !waitlist} className="glass-btn disabled:opacity-60">
+              {downloading ? "Preparing…" : "Download waitlist"}
             </button>
-            <button type="button" onClick={signOut} className="cta cta-outline !px-5 !py-[10.5px] !text-[15px]">
+            <button type="button" onClick={signOut} className="glass-btn">
               Sign out
             </button>
           </div>
-        </div>
+        </header>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-line bg-canvas-paper px-4 py-3 font-semibold text-[#9B1C1C]">
+          <p role="alert" className="glass-panel px-5 py-4 font-semibold text-[#FFB4A8]">
             {error}
           </p>
         )}
-        {!waitlist && !error && <p className="text-body">Loading…</p>}
 
-        {waitlist && (
-          <>
-            <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div className={stat}>
-                <dt className="section-label">On the waitlist</dt>
-                <dd className="font-display text-5xl font-medium">{waitlist.total}</dd>
-              </div>
-              <div className={stat}>
-                <dt className="section-label">For themselves</dt>
-                <dd className="font-display text-5xl font-medium">{waitlist.byAudience.self}</dd>
-              </div>
-              <div className={stat}>
-                <dt className="section-label">For a family member</dt>
-                <dd className="font-display text-5xl font-medium">{waitlist.byAudience.family}</dd>
-              </div>
-              <div className={stat}>
-                <dt className="section-label">Clinicians</dt>
-                <dd className="font-display text-5xl font-medium">{waitlist.byAudience.clinician}</dd>
-              </div>
-            </dl>
-            {waitlist.byAudience.unknown > 0 && (
-              <p className="-mt-6 text-sm text-muted">
-                {waitlist.byAudience.unknown} joined before we asked who they were joining for.
-              </p>
-            )}
+        {/* Website visitors */}
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-1.5">
+              <p className="a-kicker">Website</p>
+              <h2 className={h2}>
+                Visitors <span className="text-[color:var(--a-sky)]">in the last {days} days</span>
+              </h2>
+            </div>
+            <div className="glass-panel flex gap-1 !rounded-xl p-1" role="group" aria-label="Time period">
+              {RANGES.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setDays(r)}
+                  aria-pressed={days === r}
+                  className={`glass-btn a-mono !rounded-lg !px-3.5 !py-2 !text-[13px] ${days === r ? "" : "!border-transparent !bg-transparent"}`}
+                >
+                  {r}D<span className="sr-only"> ({r} days)</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
-            <section className="flex flex-col gap-4">
-              <h2 className="font-display text-2xl font-medium">Sign-ups, newest first</h2>
-              <div className="overflow-x-auto rounded-2xl border border-line bg-canvas-paper">
+          {analyticsState === "loading" && !analytics && <p className={muted}>Loading visitor numbers…</p>}
+          {analyticsState === "unavailable" && (
+            <p className={`glass-panel px-5 py-4 ${soft}`}>
+              Visitor numbers could not be loaded just now. The waitlist below is not affected.
+            </p>
+          )}
+
+          {analytics && analyticsState !== "unavailable" && (
+            <>
+              <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <Stat title="Visitors today" value={num(analytics.today.visitors)} note={`${num(analytics.today.views)} page views today`} dot="var(--a-text)" />
+                <Stat title="Visitors" value={num(analytics.visitors)} note="Each person counts once a day" dot="var(--a-blue)">
+                  <Delta pct={change(analytics.visitors, analytics.previous?.visitors)} days={analytics.days} />
+                </Stat>
+                <Stat title="Page views" value={num(analytics.views)} dot="var(--a-amber)">
+                  <Delta pct={change(analytics.views, analytics.previous?.views)} days={analytics.days} />
+                </Stat>
+                <Stat
+                  title="Joined the waitlist"
+                  value={rate}
+                  note={`${num(analytics.signups)} sign-ups from ${num(analytics.visitors)} visitors`}
+                  dot="var(--a-teal)"
+                >
+                  <Delta pct={change(analytics.signups, analytics.previous?.signups)} days={analytics.days} />
+                </Stat>
+              </dl>
+
+              <section className="glass-panel flex flex-col gap-5 p-6 sm:p-7">
+                <h3 className="a-kicker">Visitors and page views per day</h3>
+                <TrendChart daily={analytics.daily} />
+                <p className={`text-[13px] ${muted}`}>
+                  {analytics.countingSince
+                    ? `Counting started on ${dayLabel(analytics.countingSince)}. No cookies are used, and no personal details are stored.`
+                    : "No visits recorded yet. Counting starts with the first visitor after this version goes live."}
+                </p>
+              </section>
+
+              <div className="grid gap-4 lg:grid-cols-3">
+                <BarList title="Most visited pages" rows={analytics.pages} names={PAGE} empty="No page views yet." />
+                <BarList title="Where visitors came from" rows={analytics.sources} empty="No visits yet." />
+                <DeviceShare rows={analytics.devices} />
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Waitlist */}
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <p className="a-kicker">Waitlist</p>
+            <h2 className={h2}>
+              People waiting <span className="text-[color:var(--a-sky)]">for Triksha</span>
+            </h2>
+          </div>
+          {!waitlist && !error && <p className={muted}>Loading…</p>}
+          {waitlist && (
+            <>
+              <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <Stat title="On the waitlist" value={num(waitlist.total)} dot="var(--a-text)" />
+                <Stat title="For themselves" value={num(waitlist.byAudience.self)} dot="var(--a-blue)" />
+                <Stat title="For a family member" value={num(waitlist.byAudience.family)} dot="var(--a-amber)" />
+                <Stat title="Clinicians" value={num(waitlist.byAudience.clinician)} dot="var(--a-teal)" />
+              </dl>
+              {waitlist.byAudience.unknown > 0 && (
+                <p className={`-mt-2 text-[13px] ${muted}`}>
+                  {waitlist.byAudience.unknown} joined before we asked who they were joining for.
+                </p>
+              )}
+
+              <div className="glass-panel overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-[15px]">
+                  <caption className="a-kicker px-6 pb-3 pt-6 text-left">Sign-ups, newest first</caption>
                   <thead>
-                    <tr className="border-b border-line text-sm text-muted">
-                      <th className="px-5 py-3 font-medium">Email</th>
-                      <th className="px-5 py-3 font-medium">Joining for</th>
-                      <th className="px-5 py-3 font-medium">Joined</th>
+                    <tr className="border-b border-white/10">
+                      <th className={th}>Email</th>
+                      <th className={th}>Joining for</th>
+                      <th className={th}>Joined</th>
                     </tr>
                   </thead>
                   <tbody>
                     {waitlist.items.map((s) => (
-                      <tr key={s.email} className="border-b border-line last:border-0">
-                        <td className="px-5 py-3 font-semibold">{s.email}</td>
-                        <td className="px-5 py-3 text-body">{(s.joiningFor && AUDIENCE[s.joiningFor]) || "Not recorded"}</td>
-                        <td className="px-5 py-3 text-body">{when(s.subscribedAt)}</td>
+                      <tr key={s.email} className="border-b border-white/[0.07] transition-colors last:border-0 hover:bg-white/[0.05]">
+                        <td className="px-6 py-3.5 font-semibold text-[color:var(--a-text)]">{s.email}</td>
+                        <td className="px-6 py-3.5">
+                          <span className={`inline-flex rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[13px] ${soft}`}>
+                            {(s.joiningFor && AUDIENCE[s.joiningFor]) || "Not recorded"}
+                          </span>
+                        </td>
+                        <td className={`a-mono px-6 py-3.5 text-[13px] ${soft}`}>{when(s.subscribedAt)}</td>
                       </tr>
                     ))}
                     {waitlist.items.length === 0 && (
                       <tr>
-                        <td colSpan={3} className="px-5 py-6 text-body">
+                        <td colSpan={3} className={`px-6 py-6 ${muted}`}>
                           Nobody has joined yet.
                         </td>
                       </tr>
@@ -180,30 +429,40 @@ export default function AdminWaitlist() {
                   </tbody>
                 </table>
               </div>
-            </section>
-          </>
-        )}
+            </>
+          )}
+        </section>
 
+        {/* Messages */}
         {messages && (
-          <section className="flex flex-col gap-4">
-            <h2 className="font-display text-2xl font-medium">Messages, newest first</h2>
-            {messages.length === 0 && <p className="text-body">No messages yet.</p>}
-            <ul className="flex flex-col border-t border-line">
+          <section className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+              <p className="a-kicker">Messages</p>
+              <h2 className={h2}>
+                From the <span className="text-[color:var(--a-sky)]">pilot contact form</span>
+              </h2>
+            </div>
+            {messages.length === 0 && <p className={muted}>No messages yet.</p>}
+            <ul className="grid gap-4 lg:grid-cols-2">
               {messages.map((m, i) => (
-                <li key={`${m.email}-${m.createdAt}-${i}`} className="flex flex-col gap-2 border-b border-line py-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <p className="font-semibold">
-                      {m.name}
-                      {m.organisation ? <span className="font-normal text-body">, {m.organisation}</span> : null}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {m.topic === "pilot" ? "Clinical pilot" : "General"}. {when(m.createdAt)}
-                    </p>
+                <li key={`${m.email}-${m.createdAt}-${i}`} className="glass-panel flex flex-col gap-3 p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+                    <span className="a-kicker" style={m.topic === "pilot" ? { color: "#7FE3C4" } : undefined}>
+                      {m.topic === "pilot" ? "Clinical pilot" : "General"}
+                    </span>
+                    <span className={`a-mono text-[12px] ${muted}`}>{when(m.createdAt)}</span>
                   </div>
-                  <a href={`mailto:${m.email}`} className="text-link self-start text-[15px]">
+                  <p className="a-title text-[19px]">
+                    {m.name}
+                    {m.organisation ? <span className={`font-normal ${soft}`}>, {m.organisation}</span> : null}
+                  </p>
+                  <a
+                    href={`mailto:${m.email}`}
+                    className="self-start text-[15px] font-semibold text-[color:var(--a-sky)] underline underline-offset-2 hover:text-white"
+                  >
                     {m.email}
                   </a>
-                  <p className="whitespace-pre-wrap text-body">{m.message}</p>
+                  <p className={`whitespace-pre-wrap text-[15px] leading-relaxed ${soft}`}>{m.message}</p>
                 </li>
               ))}
             </ul>

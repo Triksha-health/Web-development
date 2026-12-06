@@ -5,6 +5,7 @@ const adminmiddleware= require('../middleware/adminaut');
 
 const adminController = require("../controllers/adminController");
 const adminWaitlist = require("../controllers/adminWaitlistController");
+const visits = require("../controllers/visitController");
 
 // Signing in and out are the only admin routes open to everyone.
 router.post("/login", adminController.adminLogin);
@@ -21,5 +22,8 @@ router.get("/profile", adminController.getAdminProfile);
 router.get("/waitlist", adminWaitlist.getWaitlist);
 router.get("/waitlist.csv", adminWaitlist.getWaitlistCsv);
 router.get("/contacts", adminWaitlist.getContacts);
+
+// Visitor numbers for the website
+router.get("/analytics", visits.getAnalytics);
 
 module.exports = router;

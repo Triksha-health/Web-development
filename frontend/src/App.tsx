@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 
 import Layout from "./components/layout/Layout";
@@ -11,6 +11,7 @@ import TermsPage from "./pages/TermsPage";
 
 import PrivateAdminRoute from "./pages/PrivateAdminRoute";
 import { initAnalytics } from "./lib/analytics";
+import { recordVisit } from "./lib/visits";
 
 // The team pages are not linked from the site, and are loaded only when
 // someone opens their address. This keeps the homepage bundle small.
@@ -18,9 +19,16 @@ const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage"));
 const AdminWaitlist = lazy(() => import("./pages/AdminWaitlist"));
 
 function App() {
+  const { pathname } = useLocation();
+
   useEffect(() => {
     initAnalytics();
   }, []);
+
+  // Count the page view (cookie-less, on our own backend).
+  useEffect(() => {
+    recordVisit(pathname);
+  }, [pathname]);
 
   return (
     <Suspense fallback={null}>
