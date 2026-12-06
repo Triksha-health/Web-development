@@ -1,8 +1,8 @@
 const nodemailer = require('nodemailer');
 
 /**
- * One place for sending email. Uses the same SMTP settings as the sign-up
- * OTP emails (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, FROM_EMAIL).
+ * One place for sending email. Needs SMTP_HOST, SMTP_PORT, SMTP_USER,
+ * SMTP_PASS and FROM_EMAIL to be set.
  *
  * Sending never throws. If email is not set up, or the mail server refuses,
  * the caller gets { sent: false } and carries on: a waitlist signup or a
@@ -32,7 +32,15 @@ function getTransporter() {
 async function sendMail({ to, subject, text, replyTo }) {
   if (!isConfigured()) return { sent: false, reason: 'not-configured' };
   try {
-    await getTransporter().sendMail({ from: process.env.FROM_EMAIL, to, subject, text, replyTo });
+    // Replies go to the address the caller asked for, else to the team's
+    // real inbox (REPLY_TO_EMAIL), so a "noreply" sender never bounces a reply.
+    await getTransporter().sendMail({
+      from: process.env.FROM_EMAIL,
+      to,
+      subject,
+      text,
+      replyTo: replyTo || process.env.REPLY_TO_EMAIL || undefined,
+    });
     return { sent: true };
   } catch (err) {
     // Log the reason, never the message body or the address list.
@@ -41,9 +49,9 @@ async function sendMail({ to, subject, text, replyTo }) {
   }
 }
 
-/** Where messages for the team go. Falls back to the sending address. */
+/** Where messages for the team go: a real inbox first, the sending address last. */
 function teamInbox() {
-  return process.env.TEAM_INBOX_EMAIL || process.env.FROM_EMAIL;
+  return process.env.TEAM_INBOX_EMAIL || process.env.REPLY_TO_EMAIL || process.env.FROM_EMAIL;
 }
 
 module.exports = { sendMail, isConfigured, teamInbox };
