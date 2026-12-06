@@ -646,3 +646,146 @@
 #main {
   overflow-x: clip;
 }
+
+/* ── Team pages (sign-in and dashboard): frosted glass on navy ───
+   Type: JetBrains Mono for small labels and figures on axes, Inter Tight
+   for headings and the large numbers, Libre Franklin for reading text.
+   Colour: cream text on deep navy; blue, amber and teal carry the data. */
+.admin-stage {
+  --a-text: #f3eee3;
+  --a-soft: #c6cfdc;
+  --a-mute: #93a4c0;
+  --a-sky: #8ebdf2;
+  --a-blue: #4e93de;
+  --a-amber: #cf8826;
+  --a-teal: #2fb28c;
+  position: relative;
+  min-height: 100vh;
+  color: var(--a-text);
+  background:
+    radial-gradient(1000px 640px at 8% -10%, rgba(27, 107, 201, 0.5), transparent 62%),
+    radial-gradient(720px 520px at 100% 0%, rgba(47, 178, 140, 0.13), transparent 60%),
+    radial-gradient(900px 700px at 70% 115%, rgba(27, 107, 201, 0.3), transparent 62%),
+    linear-gradient(180deg, #040b1a 0%, #06142b 55%, #040b1a 100%);
+  background-attachment: fixed;
+}
+.glass-panel {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.105), rgba(255, 255, 255, 0.035) 60%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 30px 70px -32px rgba(0, 0, 0, 0.7);
+}
+/* Small uppercase mono label: the same voice as the label above the homepage headline */
+.a-kicker {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--a-sky);
+}
+.a-mono {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.a-figure {
+  font-family: 'Inter Tight Variable', 'Inter Tight', sans-serif;
+  font-weight: 600;
+  font-size: clamp(40px, 3.6vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-text);
+}
+.a-title {
+  font-family: 'Inter Tight Variable', 'Inter Tight', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--a-text);
+}
+.glass-field {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(4, 11, 26, 0.45);
+  padding: 15px 16px;
+  font-size: 17px;
+  color: var(--a-text);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.glass-field::placeholder {
+  color: var(--a-mute);
+}
+.glass-field:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.glass-field:focus-visible {
+  outline: none;
+  border-color: var(--a-sky);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(142, 189, 242, 0.22);
+}
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 10px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--a-text);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.glass-btn:active {
+  transform: scale(0.98);
+}
+.glass-btn[aria-pressed="true"] {
+  background: rgba(142, 189, 242, 0.2);
+  border-color: rgba(142, 189, 242, 0.6);
+  color: #fff;
+}
+.glass-btn:focus-visible {
+  outline: 2px solid var(--a-sky);
+  outline-offset: 2px;
+}
+.a-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #3a8be8 0%, #1b6bc9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 32px -12px rgba(27, 107, 201, 0.85);
+  transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.a-primary:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 40px -12px rgba(27, 107, 201, 0.95);
+}
+.a-primary:active {
+  transform: scale(0.985);
+}
+.a-primary:focus-visible {
+  outline: 2px solid var(--a-sky);
+  outline-offset: 3px;
+}

@@ -13,6 +13,7 @@ const connectDB = require('./config/db');
 const contactRoutes = require('./routes/contactRoutes');
 const newsletterRoutes = require('./routes/newsletterRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const visitRoutes = require('./routes/visitRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -68,7 +69,8 @@ app.use('/api', globalLimiter);
 // Register routes
 app.use('/api', contactRoutes); // POST /api/contact
 app.use('/api/newsletter', newsletterRoutes); // waitlist sign-up
-app.use("/api/admin", adminRoutes); // admin sign-in, sign-ups and messages
+app.use("/api/admin", adminRoutes); // admin sign-in, sign-ups, messages and visitor numbers
+app.use('/api', visitRoutes); // POST /api/visit, the cookie-less page view counter
 
 // Health Check Route
 app.get('/', (req, res) => {
