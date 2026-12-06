@@ -3,19 +3,13 @@ import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
-import { AuthProvider } from "./context/AuthContext";
-import StoreProvider from "./store/StoreProvider";
 
 const container = document.getElementById("root")!;
 
 const app = (
   <StrictMode>
     <BrowserRouter>
-      <StoreProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </StoreProvider>
+      <App />
     </BrowserRouter>
   </StrictMode>
 );

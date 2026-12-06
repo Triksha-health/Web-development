@@ -93,10 +93,15 @@ export default function AdminWaitlist() {
     }
   };
 
+  const signOut = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    navigate("/admin/login", { replace: true });
+  };
+
   const stat = "flex flex-col gap-1 border-t border-line pt-4";
 
   return (
-    <div className="theme-light min-h-screen">
+    <div className="theme-light min-h-screen bg-canvas text-ink-900">
       <div className="site-wrap flex flex-col gap-12 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
@@ -106,6 +111,9 @@ export default function AdminWaitlist() {
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" onClick={downloadCsv} disabled={downloading || !waitlist} className="cta cta-blue !px-5 !py-3 !text-[15px] disabled:opacity-60">
               {downloading ? "Preparing…" : "Download spreadsheet"}
+            </button>
+            <button type="button" onClick={signOut} className="cta cta-outline !px-5 !py-[10.5px] !text-[15px]">
+              Sign out
             </button>
           </div>
         </div>
