@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import { FAQS, PEOPLE } from "./content/site";
 
 /**
- * Per-page titles and descriptions. Used twice:
+ * Per-page titles, descriptions and structured data. Used twice:
  *  - at build time by scripts/prerender.mjs, to write real <head> tags
  *    into the static HTML that crawlers and link previews read;
  *  - in the browser by usePageMeta, to keep the tab title right as
@@ -16,19 +17,19 @@ export interface PageMeta {
 
 export const PAGE_META: Record<string, PageMeta> = {
   "/": {
-    title: "Triksha: cardiac risk, read early",
+    title: "Triksha: a digital twin for your heart health",
     description:
-      "Triksha is a personal digital twin for your heart health. A wristband senses your body every day, your Health Book remembers every report, and the twin warns you when something starts to drift. In development. Join the waitlist.",
+      "Triksha is a personal digital twin for heart health. A wristband reads your body every day and flags early drift from your own normal. In development. Join the waitlist.",
   },
   "/privacy": {
     title: "Privacy policy | Triksha",
     description:
-      "How Triksha collects, uses and protects personal data. Draft policy, pending legal review.",
+      "How Triksha collects, uses and protects personal data, and how website visits are counted without cookies.",
   },
   "/terms": {
     title: "Terms of use | Triksha",
     description:
-      "The terms that apply to using the Triksha website and waitlist. Draft terms, pending legal review.",
+      "The terms that apply to using the Triksha website and joining the waitlist.",
   },
 };
 
@@ -47,4 +48,100 @@ export function usePageMeta(path: keyof typeof PAGE_META | string): void {
       .querySelector<HTMLLinkElement>('link[rel="canonical"]')
       ?.setAttribute("href", SITE_URL + (path === "/" ? "/" : path));
   }, [path]);
+}
+
+/**
+ * Structured data (schema.org, JSON-LD) for one page: who Triksha is, who is
+ * behind it, and the questions the page answers. Search engines and AI
+ * assistants read this to state facts about the company correctly.
+ *
+ * Every value here is also visible on the site. Nothing is claimed here that
+ * a visitor cannot read on the page.
+ */
+export function structuredData(route: string): object | null {
+  const meta = PAGE_META[route];
+  if (!meta) return null;
+  const url = SITE_URL + (route === "/" ? "/" : route);
+  const id = (name: string) => `${SITE_URL}/#${name}`;
+  const personId = (name: string) => id(name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, ""));
+  const [founder, advisor] = PEOPLE;
+
+  const organization = {
+    "@type": "Organization",
+    "@id": id("organization"),
+    name: "Triksha",
+    legalName: "VTY Triksha Health Tech Pvt Ltd",
+    url: SITE_URL + "/",
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-touch-icon.png` },
+    image: `${SITE_URL}/og-image.jpg`,
+    description:
+      "Triksha is building a personal digital twin for heart health: a wristband that reads the body every day, a Health Book that keeps every report, and a model that flags early drift from a person’s own normal. In development; not a certified medical device.",
+    address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", addressCountry: "IN" },
+    // The full founder entry is only on the homepage, where the founder is
+    // shown. Other pages name the founder without pointing at a missing entry.
+    founder:
+      route === "/"
+        ? { "@id": personId(founder.name) }
+        : { "@type": "Person", name: founder.name, sameAs: [founder.linkedin] },
+  };
+
+  const website = {
+    "@type": "WebSite",
+    "@id": id("website"),
+    url: SITE_URL + "/",
+    name: "Triksha",
+    inLanguage: "en-IN",
+    publisher: { "@id": id("organization") },
+  };
+
+  const page = {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: meta.title,
+    description: meta.description,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": id("website") },
+    about: { "@id": id("organization") },
+  };
+
+  const graph: object[] = [organization, website, page];
+
+  if (route === "/") {
+    graph.push(
+      {
+        "@type": "Person",
+        "@id": personId(founder.name),
+        name: founder.name,
+        jobTitle: founder.role,
+        description: founder.bio,
+        image: SITE_URL + founder.img,
+        sameAs: [founder.linkedin],
+        worksFor: { "@id": id("organization") },
+      },
+      {
+        "@type": "Person",
+        "@id": personId(advisor.name),
+        name: advisor.name,
+        honorificPrefix: "Dr.",
+        jobTitle: "Assistant Professor",
+        description: `Advisor to Triksha. ${advisor.bio}`,
+        image: SITE_URL + advisor.img,
+        sameAs: [advisor.linkedin],
+        affiliation: { "@type": "CollegeOrUniversity", name: "National Institute of Technology Andhra Pradesh" },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        isPartOf: { "@id": `${url}#webpage` },
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }
+    );
+  }
+
+  return { "@context": "https://schema.org", "@graph": graph };
 }

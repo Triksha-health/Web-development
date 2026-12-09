@@ -13,6 +13,8 @@
  *   dist/app.html            the plain app shell, served for every other
  *                            route (sign in, admin, ...) via netlify.toml
  *   dist/sitemap.xml         generated from the same route list
+ *
+ * Each prerendered page also gets its structured data (JSON-LD) in the head.
  */
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -28,10 +30,14 @@ if (!template.includes(ROOT_TAG)) {
   throw new Error(`prerender: could not find ${ROOT_TAG} in dist/index.html`);
 }
 
-// Keep an untouched copy of the shell for routes that are not prerendered.
-writeFileSync(join(dist, "app.html"), template);
+// Keep a copy of the shell for routes that are not prerendered (the team
+// pages, old addresses that forward to the homepage, mistyped links). None
+// of those should appear in search results, so the copy says so.
+const ROBOTS_TAG = /<meta\s+name="robots"[^>]*>/;
+if (!ROBOTS_TAG.test(template)) throw new Error("prerender: robots meta tag not found in dist/index.html");
+writeFileSync(join(dist, "app.html"), template.replace(ROBOTS_TAG, '<meta name="robots" content="noindex, follow" />'));
 
-const { render, PAGE_META, PRERENDER_ROUTES, SITE_URL } = await import(
+const { render, PAGE_META, PRERENDER_ROUTES, SITE_URL, structuredData } = await import(
   pathToFileURL(join(ssrDir, "entry-server.js")).href
 );
 
@@ -57,6 +63,14 @@ function withHead(html, route) {
   html = setAttr(html, 'meta\\s+property="og:url"', "content", url);
   html = setAttr(html, 'meta\\s+name="twitter:title"', "content", title);
   html = setAttr(html, 'meta\\s+name="twitter:description"', "content", description);
+
+  // Structured data for search engines and AI assistants (built in src/seo.ts).
+  // "<" is escaped so nothing in the text can close the script tag early.
+  const data = structuredData(route);
+  if (data) {
+    const json = JSON.stringify(data).replace(/</g, "\\u003c");
+    html = html.replace("</head>", `  <script type="application/ld+json">${json}</script>\n  </head>`);
+  }
 
   // The hero image is only on the homepage; don't make other pages fetch it early.
   if (route !== "/") {

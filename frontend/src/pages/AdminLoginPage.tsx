@@ -71,7 +71,7 @@ export default function AdminLoginPage() {
           <p className="max-w-[30em] text-[clamp(17px,1.4vw,20px)] leading-relaxed text-[color:var(--a-soft)]">
             Website visitors, waitlist sign-ups and messages from the pilot contact form, in one place.
           </p>
-          <p className="flex items-center gap-2.5 text-sm text-[color:var(--a-mute)]">
+          <p className="flex items-center gap-2 text-sm text-[color:var(--a-mute)]">
             <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-[color:var(--a-teal)]" />
             Private page. It is not linked from the website.
           </p>

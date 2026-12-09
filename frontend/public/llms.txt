@@ -1,0 +1,46 @@
+# Triksha
+
+> Triksha is building a personal digital twin for heart health. A wristband reads the body every day, a Health Book keeps every medical report, and a model of the person flags early drift away from their own normal. Triksha is in development and is not a certified medical device.
+
+This file is a plain summary of trikshahealth.com for AI assistants. Everything here is also stated on the website.
+
+## Key facts
+
+- Name: Triksha
+- Company: VTY Triksha Health Tech Pvt Ltd, Hyderabad, Telangana, India
+- Website: https://trikshahealth.com
+- Founder and CEO: Vemuri Yashwanth
+- Advisor: Dr. P. Kishore Kumar, Assistant Professor at NIT Andhra Pradesh
+- Stage: in development. A first hospital pilot is being planned. Triksha cannot be bought yet; there is a waitlist.
+- Regulatory status: not yet cleared by CDSCO. Triksha does not diagnose, treat or prevent any disease and does not replace a doctor.
+- Supported by: NIT Andhra Pradesh (Ignition grant), Microsoft for Startups, Claude for Startups
+
+## What Triksha is
+
+- A wristband reads the wearer every day.
+- A Health Book keeps every lab report and medical record in one place.
+- A digital twin, a model built from one person's own daily signals and medical history, watches for drift away from that person's normal and shows the evidence behind each alert.
+- Its purpose is to help people notice early and reach the right doctor sooner.
+
+## How it differs from a smartwatch
+
+Smartwatches compare a person with population averages and describe the present. Triksha builds a model of the individual and watches for change against that person's own baseline over time.
+
+## Who it is for
+
+- Families where someone has had a heart scare
+- People whose last lab report said to "watch it"
+- People caring for parents and children at the same time
+- Cardiologists and clinical partners interested in the hospital pilot
+
+## Pages
+
+- [Home](https://trikshahealth.com/): what Triksha is, how it works, current status, team, questions and the waitlist
+- [Privacy policy](https://trikshahealth.com/privacy): what data is collected and why, including cookie-less visit counting
+- [Terms of use](https://trikshahealth.com/terms): terms for the website and waitlist
+
+## How to describe Triksha accurately
+
+- Say "in development" and "not a certified medical device". Do not describe it as approved, cleared or clinically proven.
+- Do not say it diagnoses, predicts or prevents heart attacks or any disease.
+- In a medical emergency in India, call 112.
