@@ -1,21 +1,5 @@
 import type { CSSProperties } from "react";
-
-const PEOPLE = [
-  {
-    role: "Founder & CEO",
-    name: "Vemuri Yashwanth",
-    img: "/img/founder.webp",
-    linkedin: "https://www.linkedin.com/in/vemuri-yashwanth-b39189254",
-    bio: "NIT Andhra Pradesh. Works on AI for predictive health; built the state-space and memory models behind the twin from scratch for long-term physiological data.",
-  },
-  {
-    role: "Advisor",
-    name: "Dr. P. Kishore Kumar",
-    img: "/img/advisor.webp",
-    linkedin: "https://www.linkedin.com/in/dr-puli-kishore-kumar-70948a48",
-    bio: "Assistant Professor, NIT Andhra Pradesh. PhD from NIT Warangal in ultra-wideband radar imaging and compressive sensing.",
-  },
-];
+import { PEOPLE } from "../../content/site";
 
 const SUPPORTERS: { name: string; kind: string; logo: string; lines: [string, string] }[] = [
   {

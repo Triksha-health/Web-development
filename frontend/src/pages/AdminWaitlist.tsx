@@ -86,14 +86,14 @@ function Delta({ pct, days }: { pct: number | null; days: number }) {
 
 function Stat({ title, value, note, dot, children }: { title: string; value: string; note?: string; dot?: string; children?: React.ReactNode }) {
   return (
-    <div className="glass-panel flex flex-col gap-3.5 p-6">
+    <div className="glass-panel flex flex-col gap-4 p-6">
       <dt className="a-kicker flex items-center gap-2">
         {dot && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full" style={{ background: dot }} />}
         {title}
       </dt>
       <dd className="a-figure">{value}</dd>
       {(note || children) && (
-        <dd className={`flex flex-col gap-1.5 text-[13px] ${muted}`}>
+        <dd className={`flex flex-col gap-2 text-[13px] ${muted}`}>
           {children}
           {note && <span>{note}</span>}
         </dd>
@@ -115,12 +115,12 @@ function BarList({ title, rows, names, empty }: { title: string; rows: Ranked[];
           <li key={r.name} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-4">
               <span className="truncate text-[15px] font-medium text-[color:var(--a-text)]">{names?.[r.name] ?? r.name}</span>
-              <span className="flex flex-none items-baseline gap-2.5">
+              <span className="flex flex-none items-baseline gap-2">
                 <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
                 <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
               <div
                 className="h-full rounded-full"
                 style={{ width: `${Math.max(2, (r.visitors / max) * 100)}%`, background: "linear-gradient(90deg, #1B6BC9, #6FB0F2)" }}
@@ -150,14 +150,14 @@ function DeviceShare({ rows }: { rows: Ranked[] }) {
               <span key={r.name} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(r.visitors / total) * 100}%`, background: DEVICE_COLOR[r.name] }} />
             ))}
           </div>
-          <ul className="flex flex-col gap-3.5">
+          <ul className="flex flex-col gap-4">
             {rows.map((r) => (
               <li key={r.name} className="flex items-baseline justify-between gap-4">
-                <span className="flex items-center gap-2.5 text-[15px] font-medium text-[color:var(--a-text)]">
-                  <span aria-hidden="true" className="h-2.5 w-2.5 flex-none rounded-[3px]" style={{ background: DEVICE_COLOR[r.name] }} />
+                <span className="flex items-center gap-2 text-[15px] font-medium text-[color:var(--a-text)]">
+                  <span aria-hidden="true" className="h-3 w-3 flex-none rounded-[4px]" style={{ background: DEVICE_COLOR[r.name] }} />
                   {DEVICE[r.name] ?? r.name}
                 </span>
-                <span className="flex flex-none items-baseline gap-2.5">
+                <span className="flex flex-none items-baseline gap-2">
                   <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
                   <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
                 </span>
@@ -272,7 +272,7 @@ export default function AdminWaitlist() {
 
 
   const h2 = "a-title text-[clamp(26px,2.4vw,34px)]";
-  const th = "a-kicker px-6 py-3 !text-[10.5px] !text-[color:var(--a-mute)]";
+  const th = "a-kicker px-6 py-3 !text-[11px] !text-[color:var(--a-mute)]";
 
   return (
     <div className="admin-stage">
@@ -284,8 +284,8 @@ export default function AdminWaitlist() {
             </Link>
             <span aria-hidden="true" className="hidden h-9 w-px bg-white/15 sm:block" />
             <div className="flex flex-col gap-0.5">
-              <h1 className="a-title text-[19px]">Team dashboard</h1>
-              <p className="a-kicker !text-[10.5px] !text-[color:var(--a-mute)]">Private · team only</p>
+              <h1 className="a-title text-[20px]">Team dashboard</h1>
+              <p className="a-kicker !text-[11px] !text-[color:var(--a-mute)]">Private · team only</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -307,7 +307,7 @@ export default function AdminWaitlist() {
         {/* Website visitors */}
         <section className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <p className="a-kicker">Website</p>
               <h2 className={h2}>
                 Visitors <span className="text-[color:var(--a-sky)]">in the last {days} days</span>
@@ -320,7 +320,7 @@ export default function AdminWaitlist() {
                   type="button"
                   onClick={() => setDays(r)}
                   aria-pressed={days === r}
-                  className={`glass-btn a-mono !rounded-lg !px-3.5 !py-2 !text-[13px] ${days === r ? "" : "!border-transparent !bg-transparent"}`}
+                  className={`glass-btn a-mono !rounded-lg !px-4 !py-2 !text-[13px] ${days === r ? "" : "!border-transparent !bg-transparent"}`}
                 >
                   {r}D<span className="sr-only"> ({r} days)</span>
                 </button>
@@ -376,7 +376,7 @@ export default function AdminWaitlist() {
 
         {/* Waitlist */}
         <section className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <p className="a-kicker">Waitlist</p>
             <h2 className={h2}>
               People waiting <span className="text-[color:var(--a-sky)]">for Triksha</span>
@@ -386,10 +386,10 @@ export default function AdminWaitlist() {
           {waitlist && (
             <>
               <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <Stat title="On the waitlist" value={num(waitlist.total)} dot="var(--a-text)" />
-                <Stat title="For themselves" value={num(waitlist.byAudience.self)} dot="var(--a-blue)" />
-                <Stat title="For a family member" value={num(waitlist.byAudience.family)} dot="var(--a-amber)" />
-                <Stat title="Clinicians" value={num(waitlist.byAudience.clinician)} dot="var(--a-teal)" />
+                <Stat title="On the waitlist" value={num(waitlist.total)} />
+                <Stat title="For themselves" value={num(waitlist.byAudience.self)} />
+                <Stat title="For a family member" value={num(waitlist.byAudience.family)} />
+                <Stat title="Clinicians" value={num(waitlist.byAudience.clinician)} />
               </dl>
               {waitlist.byAudience.unknown > 0 && (
                 <p className={`-mt-2 text-[13px] ${muted}`}>
@@ -410,13 +410,13 @@ export default function AdminWaitlist() {
                   <tbody>
                     {waitlist.items.map((s) => (
                       <tr key={s.email} className="border-b border-white/[0.07] transition-colors last:border-0 hover:bg-white/[0.05]">
-                        <td className="px-6 py-3.5 font-semibold text-[color:var(--a-text)]">{s.email}</td>
-                        <td className="px-6 py-3.5">
-                          <span className={`inline-flex rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[13px] ${soft}`}>
+                        <td className="px-6 py-4 font-semibold text-[color:var(--a-text)]">{s.email}</td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-0.5 text-[13px] ${soft}`}>
                             {(s.joiningFor && AUDIENCE[s.joiningFor]) || "Not recorded"}
                           </span>
                         </td>
-                        <td className={`a-mono px-6 py-3.5 text-[13px] ${soft}`}>{when(s.subscribedAt)}</td>
+                        <td className={`a-mono px-6 py-4 text-[13px] ${soft}`}>{when(s.subscribedAt)}</td>
                       </tr>
                     ))}
                     {waitlist.items.length === 0 && (
@@ -436,7 +436,7 @@ export default function AdminWaitlist() {
         {/* Messages */}
         {messages && (
           <section className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <p className="a-kicker">Messages</p>
               <h2 className={h2}>
                 From the <span className="text-[color:var(--a-sky)]">pilot contact form</span>
@@ -452,7 +452,7 @@ export default function AdminWaitlist() {
                     </span>
                     <span className={`a-mono text-[12px] ${muted}`}>{when(m.createdAt)}</span>
                   </div>
-                  <p className="a-title text-[19px]">
+                  <p className="a-title text-[20px]">
                     {m.name}
                     {m.organisation ? <span className={`font-normal ${soft}`}>, {m.organisation}</span> : null}
                   </p>

@@ -145,13 +145,13 @@ export default function TrendChart({ daily }: { daily: TrendDay[] }) {
                 <span
                   key={s.key}
                   aria-hidden="true"
-                  className="pointer-events-none absolute h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#0b1d3a]"
+                  className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#0b1d3a]"
                   style={{ left: `${leftPct}%`, top: `${(y(shown[s.key]) / H) * 100}%`, background: s.color }}
                 />
               ))}
               <div
-                className="glass-panel pointer-events-none absolute top-2 z-10 flex min-w-[168px] flex-col gap-2 !rounded-xl px-3.5 py-3"
-                style={leftPct > 58 ? { right: `calc(${100 - leftPct}% + 14px)` } : { left: `calc(${leftPct}% + 14px)` }}
+                className="glass-panel pointer-events-none absolute top-2 z-10 flex min-w-[168px] flex-col gap-2 !rounded-xl px-4 py-3"
+                style={leftPct > 58 ? { right: `calc(${100 - leftPct}% + 12px)` } : { left: `calc(${leftPct}% + 12px)` }}
               >
                 <span className="a-kicker">{dayLabel(shown.day, true)}</span>
                 {SERIES.map((s) => (

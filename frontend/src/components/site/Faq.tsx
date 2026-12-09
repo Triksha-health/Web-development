@@ -1,35 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-
-const FAQS: { q: string; a: ReactNode }[] = [
-  {
-    q: "Can I buy Triksha today?",
-    a: "Not yet. We are running a hospital pilot first so Triksha is tested with real patients before anyone pays for it. Join the waitlist and we will tell you when family plans open.",
-  },
-  {
-    q: "Is Triksha a medical device? Can it replace my doctor?",
-    a: "Triksha is in development and is not yet cleared by CDSCO. It does not diagnose or treat any condition, and it never replaces your doctor. Its job is to help you notice early and get to the right doctor sooner.",
-  },
-  {
-    q: "How is this different from a smartwatch?",
-    a: "Smartwatches compare you with averages and describe the present. Triksha builds a model of you from your daily signals and your medical history, and watches for drift away from your own normal.",
-  },
-  {
-    q: "Who can see my health data?",
-    // TODO(founder): the design asks for a two-sentence summary of the data
-    // policy here. Until that wording is confirmed, this answer says only
-    // what the design already states and points to the full policy.
-    a: (
-      <>
-        Only you, and the family members and doctors you choose to share with.{" "}
-        <Link to="/privacy" className="text-link">
-          Read the privacy policy
-        </Link>
-        .
-      </>
-    ),
-  },
-];
+import { FAQS } from "../../content/site";
 
 export default function Faq() {
   return (
@@ -55,7 +26,18 @@ export default function Faq() {
                 +
               </span>
             </summary>
-            <p className="mb-[22px] text-[17px] text-body">{f.a}</p>
+            <p className="mb-[22px] text-[17px] text-body">
+              {f.a}
+              {f.link && (
+                <>
+                  {" "}
+                  <Link to={f.link.to} className="text-link">
+                    {f.link.label}
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
           </details>
         ))}
       </div>

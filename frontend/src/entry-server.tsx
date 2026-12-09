@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
-import { PAGE_META, PRERENDER_ROUTES, SITE_URL } from "./seo";
+import { PAGE_META, PRERENDER_ROUTES, SITE_URL, structuredData } from "./seo";
 
 /**
  * Build-time entry used by scripts/prerender.mjs. Mirrors the tree
@@ -18,4 +18,4 @@ export function render(url: string): string {
   );
 }
 
-export { PAGE_META, PRERENDER_ROUTES, SITE_URL };
+export { PAGE_META, PRERENDER_ROUTES, SITE_URL, structuredData };
