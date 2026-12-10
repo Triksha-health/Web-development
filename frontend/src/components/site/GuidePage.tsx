@@ -1,0 +1,118 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { GUIDES, type Guide } from "../../content/guides";
+import { usePageMeta } from "../../seo";
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  body: ReactNode;
+}
+
+interface GuidePageProps {
+  guide: Guide;
+  kicker: string;
+  intro: string;
+  /** Three or four plain facts a reader (or an AI assistant) can take away. */
+  inShort: string[];
+  sections: GuideSection[];
+}
+
+const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Shared layout for the longer reading pages listed in src/content/guides.ts. */
+export default function GuidePage({ guide, kicker, intro, inShort, sections }: GuidePageProps) {
+  usePageMeta(guide.path);
+  const others = GUIDES.filter((g) => g.path !== guide.path);
+
+  return (
+    <div className="theme-light sec">
+      <div className="site-wrap">
+        <nav aria-label="Breadcrumb" className="mb-6 text-[15px] text-muted">
+          <Link to="/" className="text-link">
+            Home
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            /
+          </span>
+          <span aria-current="page">{guide.label}</span>
+        </nav>
+
+        <div className="flex max-w-[820px] flex-col gap-[18px]">
+          <p className="section-label">{kicker}</p>
+          <h1 className="h-display">{guide.heading}</h1>
+          <p className="lede">{intro}</p>
+          <p className="section-label">
+            Published by Triksha. Last updated{" "}
+            <time dateTime={guide.updated}>{DATE.format(new Date(guide.updated))}</time>.
+          </p>
+        </div>
+
+        <aside
+          aria-label="In short"
+          className="mt-8 max-w-[820px] rounded-2xl border border-line bg-canvas-paper px-6 py-5"
+        >
+          <p className="mb-3 font-display text-xl font-medium text-ink-900">In short</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 text-[17px] text-body">
+            {inShort.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </aside>
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
+          <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">
+            <p className="section-label mb-3">On this page</p>
+            <ol className="flex flex-col gap-2 text-[15px]">
+              {sections.map((s) => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} className="text-ink-900 no-underline hover:underline">
+                    {s.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <article className="flex max-w-[720px] flex-col gap-10">
+            {sections.map((s) => (
+              <section key={s.id} id={s.id} className="scroll-mt-24">
+                <h2 className="mb-3 font-display text-[clamp(22px,2vw,28px)] font-medium leading-[1.2]">
+                  {s.title}
+                </h2>
+                <div className="flex flex-col gap-3 text-[17px] text-body [&_a]:text-accent-600 [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-2 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-medium [&_h3]:text-ink-900 [&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:pl-5 [&_strong]:font-semibold [&_strong]:text-ink-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5">
+                  {s.body}
+                </div>
+              </section>
+            ))}
+
+            <div
+              role="note"
+              className="rounded-2xl border border-status-dot/50 bg-canvas-paper px-5 py-4 text-[15px] text-body"
+            >
+              <strong className="font-semibold text-status-wip">Triksha is in development.</strong>{" "}
+              It is not a certified medical device and does not diagnose, treat or prevent any
+              disease. Nothing on this page is medical advice. In an emergency, call 112.
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-line pt-8">
+              <p className="font-display text-xl font-medium text-ink-900">Read next</p>
+              <ul className="flex flex-col gap-2 text-[17px]">
+                {others.map((g) => (
+                  <li key={g.path}>
+                    <Link to={g.path} className="text-link">
+                      {g.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/#waitlist" className="cta cta-blue mt-2 self-start">
+                Join the waitlist
+              </Link>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  );
+}

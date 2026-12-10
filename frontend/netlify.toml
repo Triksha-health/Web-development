@@ -25,6 +25,20 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
 
+# The old Team and About pages were removed. These permanent redirects tell
+# search engines that the homepage's About section replaces them.
+[[redirects]]
+  from = "/teams"
+  to = "/#about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about"
+  to = "/#about"
+  status = 301
+  force = true
+
 # The homepage, /privacy and /terms are prerendered to real HTML files at
 # build time (scripts/prerender.mjs), and Netlify serves those directly.
 # Every other route falls back to the plain app shell. It must be app.html,
