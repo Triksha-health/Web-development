@@ -36,6 +36,9 @@ Smartwatches compare a person with population averages and describe the present.
 ## Pages
 
 - [Home](https://trikshahealth.com/): what Triksha is, how it works, current status, team, questions and the waitlist
+- [What is a cardiac digital twin?](https://trikshahealth.com/cardiac-digital-twin): the term explained, the kinds that exist, and what a twin cannot do
+- [How Triksha works](https://trikshahealth.com/how-it-works): the wristband, the Health Book and the twin, step by step, with what is built today
+- [For cardiologists](https://trikshahealth.com/for-cardiologists): the one-page summary, what Triksha does not claim, and the first clinical pilot
 - [Privacy policy](https://trikshahealth.com/privacy): what data is collected and why, including cookie-less visit counting
 - [Terms of use](https://trikshahealth.com/terms): terms for the website and waitlist
 

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { FAQS, PEOPLE } from "./content/site";
+import { GUIDES, guideFor } from "./content/guides";
 
 /**
  * Per-page titles, descriptions and structured data. Used twice:
@@ -32,6 +33,9 @@ export const PAGE_META: Record<string, PageMeta> = {
       "The terms that apply to using the Triksha website and joining the waitlist.",
   },
 };
+
+// The longer reading pages bring their own titles (src/content/guides.ts).
+for (const g of GUIDES) PAGE_META[g.path] = { title: g.title, description: g.description };
 
 /** Routes written out as static HTML at build time. */
 export const PRERENDER_ROUTES = Object.keys(PAGE_META);
@@ -141,6 +145,45 @@ export function structuredData(route: string): object | null {
         })),
       }
     );
+  }
+
+  const guide = guideFor(route);
+  if (guide) {
+    graph.push(
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: guide.heading,
+        description: guide.description,
+        datePublished: guide.published,
+        dateModified: guide.updated,
+        inLanguage: "en-IN",
+        image: `${SITE_URL}/og-image.jpg`,
+        author: { "@id": id("organization") },
+        publisher: { "@id": id("organization") },
+        mainEntityOfPage: { "@id": `${url}#webpage` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL + "/" },
+          { "@type": "ListItem", position: 2, name: guide.label, item: url },
+        ],
+      }
+    );
+    if (guide.faqs) {
+      graph.push({
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        isPartOf: { "@id": `${url}#webpage` },
+        mainEntity: guide.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      });
+    }
   }
 
   return { "@context": "https://schema.org", "@graph": graph };

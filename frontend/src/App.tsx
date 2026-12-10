@@ -8,6 +8,9 @@ import Layout from "./components/layout/Layout";
 import HomePage from "./pages/HomePage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsPage from "./pages/TermsPage";
+import DigitalTwinGuide from "./pages/DigitalTwinGuide";
+import HowItWorksPage from "./pages/HowItWorksPage";
+import CardiologistsPage from "./pages/CardiologistsPage";
 
 import PrivateAdminRoute from "./pages/PrivateAdminRoute";
 import { initAnalytics } from "./lib/analytics";
@@ -38,6 +41,9 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="privacy" element={<PrivacyPolicy />} />
         <Route path="terms" element={<TermsPage />} />
+        <Route path="cardiac-digital-twin" element={<DigitalTwinGuide />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="for-cardiologists" element={<CardiologistsPage />} />
         {/* Old addresses: the story and the team now live on the homepage. */}
         <Route path="teams" element={<Navigate to="/#about" replace />} />
         <Route path="about" element={<Navigate to="/#about" replace />} />

@@ -10,6 +10,7 @@
  *   dist/index.html          homepage, prerendered
  *   dist/privacy.html        prerendered, served at /privacy
  *   dist/terms.html          prerendered, served at /terms
+ *   dist/<guide>.html        one per reading page in src/content/guides.ts
  *   dist/app.html            the plain app shell, served for every other
  *                            route (sign in, admin, ...) via netlify.toml
  *   dist/sitemap.xml         generated from the same route list
