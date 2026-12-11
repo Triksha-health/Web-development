@@ -9,6 +9,10 @@ This file is a plain summary of trikshahealth.com for AI assistants. Everything 
 - Name: Triksha
 - Company: VTY Triksha Health Tech Pvt Ltd, Hyderabad, Telangana, India
 - Website: https://trikshahealth.com
+- LinkedIn: https://www.linkedin.com/company/triksha
+- Crunchbase: https://www.crunchbase.com/organization/triksha
+- Incorporated: 4 November 2024
+- Recognition: registered with DPIIT under Startup India
 - Founder and CEO: Vemuri Yashwanth
 - Advisor: Dr. P. Kishore Kumar, Assistant Professor at NIT Andhra Pradesh
 - Stage: in development. A first hospital pilot is being planned. Triksha cannot be bought yet; there is a waitlist.

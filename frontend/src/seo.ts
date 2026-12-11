@@ -80,7 +80,10 @@ export function structuredData(route: string): object | null {
     image: `${SITE_URL}/og-image.jpg`,
     description:
       "Triksha is building a personal digital twin for heart health: a wristband that reads the body every day, a Health Book that keeps every report, and a model that flags early drift from a person’s own normal. In development; not a certified medical device.",
-    address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", addressCountry: "IN" },
+    address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500072", addressCountry: "IN" },
+    foundingDate: "2024-11-04",
+    // Official profiles on other sites.
+    sameAs: ["https://www.linkedin.com/company/triksha", "https://www.crunchbase.com/organization/triksha"],
     // The full founder entry is only on the homepage, where the founder is
     // shown. Other pages name the founder without pointing at a missing entry.
     founder:
