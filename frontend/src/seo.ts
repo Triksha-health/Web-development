@@ -155,8 +155,9 @@ export function structuredData(route: string): object | null {
         "@id": `${url}#article`,
         headline: guide.heading,
         description: guide.description,
-        datePublished: guide.published,
-        dateModified: guide.updated,
+        // Google wants a full date-time with a time zone, not a bare date.
+        datePublished: `${guide.published}T09:00:00+05:30`,
+        dateModified: `${guide.updated}T09:00:00+05:30`,
         inLanguage: "en-IN",
         image: `${SITE_URL}/og-image.jpg`,
         author: { "@id": id("organization") },
