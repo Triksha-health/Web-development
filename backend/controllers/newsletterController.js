@@ -32,9 +32,12 @@ exports.subscribeToNewsletter = async (req, res) => {
   const joiningFor = AUDIENCES.includes(req.body.joiningFor) ? req.body.joiningFor : undefined;
 
   try {
+    // Same answer whether or not the address is already on the list, so
+    // nobody can use this form to find out who has signed up. No second
+    // email is sent.
     const existing = await Newsletter.findOne({ email });
     if (existing) {
-      return res.status(409).json({ success: false, message: 'Email already subscribed' });
+      return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
     }
 
     await Newsletter.create({ email, joiningFor });
@@ -47,7 +50,7 @@ exports.subscribeToNewsletter = async (req, res) => {
   } catch (err) {
     // Two requests for the same address at once: the unique index rejects the second.
     if (err && err.code === 11000) {
-      return res.status(409).json({ success: false, message: 'Email already subscribed' });
+      return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
     }
     console.error('Subscription error:', err);
     res.status(500).json({ success: false, message: 'Server error' });
