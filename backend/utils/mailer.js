@@ -23,6 +23,9 @@ function getTransporter() {
       host: process.env.SMTP_HOST,
       port,
       secure: port === 465, // 465 is the always-encrypted port; others upgrade after connecting
+      // On the other ports, refuse to send unless the upgrade to encryption
+      // happens. Otherwise the password and the mail could go out unencrypted.
+      requireTLS: port !== 465,
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     });
   }

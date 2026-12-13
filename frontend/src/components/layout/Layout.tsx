@@ -41,7 +41,13 @@ function Layout() {
     lastPath.current = location.pathname;
 
     if (location.hash) {
-      const id = decodeURIComponent(location.hash.slice(1));
+      // A badly formed link (for example one ending in "#%") must not break the page.
+      let id = location.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* keep the raw text; it simply will not match a section */
+      }
       // Wait a frame so a page we just navigated to has rendered.
       const raf = requestAnimationFrame(() => {
         document.getElementById(id)?.scrollIntoView();

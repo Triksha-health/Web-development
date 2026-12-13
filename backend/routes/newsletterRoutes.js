@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../utils/clientKey');
 const { subscribeToNewsletter } = require('../controllers/newsletterController');
 
 // A person signs up once. This stops a script from flooding the list (and,
@@ -10,6 +11,7 @@ const signupLimiter = rateLimit({
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientKey,
   message: { success: false, message: 'Too many attempts. Please try again later.' },
 });
 

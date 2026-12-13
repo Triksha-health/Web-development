@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../utils/clientKey');
 const { submitContactForm } = require('../controllers/contactController');
 
 // A few messages an hour from one address is plenty for a real person.
@@ -9,6 +10,7 @@ const contactLimiter = rateLimit({
   limit: 8,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientKey,
   message: { success: false, message: 'Too many messages. Please try again later.' },
 });
 

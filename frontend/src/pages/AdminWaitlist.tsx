@@ -50,6 +50,15 @@ const PAGE: Record<string, string> = { "/": "Home", "/privacy": "Privacy policy"
 const RANGES = [7, 30, 90];
 const TOKEN_KEY = "triksha_admin_token";
 
+/**
+ * A reply link for a sender's address. Only a plain address becomes a link:
+ * anything with "?" or "&" in it could add hidden recipients or text to the
+ * reply, so it is shown as text only.
+ */
+const PLAIN_EMAIL = /^[a-z0-9._+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+const mailtoHref = (email: string): string | undefined =>
+  PLAIN_EMAIL.test(email) ? `mailto:${email}` : undefined;
+
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Not recorded";
 const dayLabel = (day: string) =>
@@ -263,6 +272,15 @@ export default function AdminWaitlist() {
   };
 
   const signOut = () => {
+    // Tell the server too, so the sign-in ends there and not only in this browser.
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      fetch(`${API_BASE}/api/admin/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      }).catch(() => {});
+    }
     localStorage.removeItem(TOKEN_KEY);
     navigate("/admin/login", { replace: true });
   };
@@ -457,7 +475,7 @@ export default function AdminWaitlist() {
                     {m.organisation ? <span className={`font-normal ${soft}`}>, {m.organisation}</span> : null}
                   </p>
                   <a
-                    href={`mailto:${m.email}`}
+                    href={mailtoHref(m.email)}
                     className="self-start text-[15px] font-semibold text-[color:var(--a-sky)] underline underline-offset-2 hover:text-white"
                   >
                     {m.email}

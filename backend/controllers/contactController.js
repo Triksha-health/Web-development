@@ -1,7 +1,10 @@
 const Contact = require('../models/Contact');
 const { sendMail, teamInbox } = require('../utils/mailer');
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Plain address characters only. In particular no "?", "&" or "%": the
+// dashboard turns this address into a reply link, and those characters
+// could add hidden recipients or text to the reply.
+const EMAIL_RE = /^[a-z0-9._+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const TOPICS = ['pilot', 'general'];
 
 const clean = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');

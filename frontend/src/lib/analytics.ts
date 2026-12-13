@@ -19,6 +19,9 @@ export function initAnalytics(): void {
   if (typeof document === "undefined") return;
   if (injected) return;
   if (!UMAMI_ID && !PLAUSIBLE_DOMAIN) return;
+  // Never on the team pages: an outside script has no business where the
+  // sign-in form and the waitlist are shown.
+  if (window.location.pathname.startsWith("/admin")) return;
   injected = true;
   if (document.querySelector("script[data-analytics]")) return;
 

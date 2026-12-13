@@ -5,6 +5,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
+const { clientKey } = require('./utils/clientKey');
+const adminAuth = require('./utils/adminAuth');
 
 // DB connection
 const connectDB = require('./config/db');
@@ -20,6 +22,11 @@ connectDB();
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
+
+// The public site keeps working without these, but team sign-in is refused.
+if (!adminAuth.isConfigured()) {
+  console.error('⚠️ ADMIN_EMAIL, ADMIN_PASSWORD or JWT_SECRET is not set. Team sign-in is switched off.');
+}
 
 // Behind Azure's proxy: needed for correct client IPs (rate limiting).
 app.set('trust proxy', 1);
@@ -44,7 +51,8 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      // Not on the list: answer without the CORS headers, so the browser blocks it.
+      callback(null, false);
     }
   },
   credentials: true,
@@ -63,6 +71,7 @@ const globalLimiter = rateLimit({
   limit: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientKey,
 });
 app.use('/api', globalLimiter);
 
@@ -75,6 +84,19 @@ app.use('/api', visitRoutes); // POST /api/visit, the cookie-less page view coun
 // Health Check Route
 app.get('/', (req, res) => {
   res.send('✅ Triksha Backend is Running!');
+});
+
+// Anything that is not a route above.
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: 'Not found' });
+});
+
+// Last stop for errors: a short answer, never a stack trace or file path.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err && Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error('Unhandled error:', err && err.message);
+  res.status(status).json({ success: false, message: status === 500 ? 'Server error' : 'Bad request' });
 });
 
 // Start Server
