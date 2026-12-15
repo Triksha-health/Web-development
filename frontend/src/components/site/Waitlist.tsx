@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { API_BASE } from "../../lib/api";
 import { track } from "../../lib/analytics";
+import { visitOrigin } from "../../lib/visits";
 import EndingMark from "./EndingMark";
 
 const AUDIENCES = [
@@ -36,7 +37,7 @@ export default function Waitlist() {
       const res = await fetch(`${API_BASE}/api/newsletter/newsletter/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value, joiningFor }),
+        body: JSON.stringify({ email: value, joiningFor, ...visitOrigin() }),
       });
       if (res.ok) {
         setStatus({

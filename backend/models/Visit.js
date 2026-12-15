@@ -9,6 +9,7 @@ const visitSchema = new mongoose.Schema({
   visitor: { type: String, required: true },
   path: { type: String, required: true },
   source: { type: String, default: 'Direct' }, // the site they came from, e.g. "google.com"
+  campaign: { type: String }, // from a tagged link, e.g. "founder-post"
   device: { type: String, enum: ['mobile', 'tablet', 'desktop'], default: 'desktop' },
   // Removed automatically after 13 months.
   createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 400 },

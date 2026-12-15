@@ -37,6 +37,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Email address:</strong> collected when you join our waitlist or contact us, along
             with whether you are joining for yourself, a family member or your patients.
+            When you join the waitlist we also note the name of the website that brought
+            you here (for example a search engine), and the campaign tag of the link if it
+            had one, so we know which of our efforts reach people. We do not note this if
+            your browser asks not to be tracked.
           </li>
           <li>
             <strong>Contact form details:</strong> your name, your organisation if you give
@@ -45,7 +49,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>Basic visit counts:</strong> we count visits to this website ourselves,
             on our own server. For each page view we record the page, the website you came
-            from, whether you used a phone, tablet or computer, and a short anonymous code
+            from, the campaign tag of the link if it had one, whether you used a phone, tablet or computer, and a short anonymous code
             that changes every day. We do not store your IP address, and the code cannot be
             used to identify you or to follow you from one day to the next. No cookies, no
             cross-site tracking, and nothing is shared with an analytics company. If your

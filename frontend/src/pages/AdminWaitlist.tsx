@@ -30,6 +30,9 @@ interface Day {
   visitors: number;
   views: number;
 }
+interface Joined extends Ranked {
+  signups: number;
+}
 interface Analytics {
   days: number;
   visitors: number;
@@ -40,6 +43,9 @@ interface Analytics {
   pages: Ranked[];
   sources: Ranked[];
   devices: Ranked[];
+  signupSources?: Joined[];
+  campaigns?: Joined[];
+  ai?: { visitors: number; signups: number; sources: Ranked[] };
   countingSince: string | null;
   previous: { visitors: number; views: number; signups: number } | null;
 }
@@ -135,6 +141,69 @@ function BarList({ title, rows, names, empty }: { title: string; rows: Ranked[];
                 style={{ width: `${Math.max(2, (r.visitors / max) * 100)}%`, background: "linear-gradient(90deg, #1B6BC9, #6FB0F2)" }}
               />
             </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Visitors and sign-ups side by side, with the share of visitors who joined. */
+function JoinedTable({ title, first, rows, empty, note }: { title: string; first: string; rows: Joined[]; empty: string; note?: string }) {
+  return (
+    <section className="glass-panel flex min-w-0 flex-col gap-5 p-6">
+      <h3 className="a-kicker">{title}</h3>
+      {rows.length === 0 && <p className={`text-[15px] ${muted}`}>{empty}</p>}
+      {rows.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[420px] text-left text-[15px]">
+            <thead>
+              <tr className={`a-mono text-[12px] ${muted}`}>
+                <th scope="col" className="pb-3 pr-4 font-medium">{first}</th>
+                <th scope="col" className="pb-3 pr-4 text-right font-medium">Visitors</th>
+                <th scope="col" className="pb-3 pr-4 text-right font-medium">Sign-ups</th>
+                <th scope="col" className="pb-3 text-right font-medium">Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name} className="border-t border-white/[0.08]">
+                  <th scope="row" className="max-w-[220px] truncate py-3 pr-4 font-medium text-[color:var(--a-text)]">{r.name}</th>
+                  <td className="py-3 pr-4 text-right tabular-nums text-[color:var(--a-soft)]">{num(r.visitors)}</td>
+                  <td className="py-3 pr-4 text-right font-display font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.signups)}</td>
+                  <td className={`a-mono py-3 text-right text-[13px] ${muted}`}>
+                    {r.visitors > 0 ? `${((r.signups / r.visitors) * 100).toFixed(1)}%` : "No data"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {note && <p className={`text-[13px] ${muted}`}>{note}</p>}
+    </section>
+  );
+}
+
+/** Visits sent by AI assistants such as ChatGPT and Perplexity, as one group. */
+function AiPanel({ ai }: { ai: NonNullable<Analytics["ai"]> }) {
+  return (
+    <section className="glass-panel flex flex-col gap-5 p-6">
+      <h3 className="a-kicker">From AI assistants</h3>
+      <div className="flex items-baseline gap-3">
+        <span className="a-figure">{num(ai.visitors)}</span>
+        <span className={`text-[13px] ${muted}`}>
+          visitors, {num(ai.signups)} {ai.signups === 1 ? "sign-up" : "sign-ups"}
+        </span>
+      </div>
+      {ai.sources.length === 0 && (
+        <p className={`text-[15px] ${muted}`}>No visits from ChatGPT, Perplexity, Gemini, Copilot or Claude yet.</p>
+      )}
+      <ul className="flex flex-col gap-3">
+        {ai.sources.map((r) => (
+          <li key={r.name} className="flex items-baseline justify-between gap-4">
+            <span className="truncate text-[15px] font-medium text-[color:var(--a-text)]">{r.name}</span>
+            <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
           </li>
         ))}
       </ul>
@@ -388,6 +457,26 @@ export default function AdminWaitlist() {
                 <BarList title="Where visitors came from" rows={analytics.sources} empty="No visits yet." />
                 <DeviceShare rows={analytics.devices} />
               </div>
+
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className="min-w-0 lg:col-span-2">
+                  <JoinedTable
+                    title="Sign-ups by source"
+                    first="Came from"
+                    rows={analytics.signupSources ?? []}
+                    empty="No visits or sign-ups yet."
+                    note="Sign-ups made before this was added show as Not recorded."
+                  />
+                </div>
+                {analytics.ai && <AiPanel ai={analytics.ai} />}
+              </div>
+
+              <JoinedTable
+                title="Campaigns"
+                first="Campaign"
+                rows={analytics.campaigns ?? []}
+                empty="No tagged links used yet. Add ?utm_source=linkedin&utm_campaign=founder-post to a link you share, and it will be counted here."
+              />
             </>
           )}
         </section>
