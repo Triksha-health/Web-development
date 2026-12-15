@@ -19,6 +19,10 @@ const newsletterSchema = new mongoose.Schema({
   // confirmation email. Whoever has the link can remove this one address,
   // and nothing else. Entries made before this existed have none.
   unsubscribeToken: { type: String, index: true, sparse: true },
+  // Where the person came from when they joined: the site name only
+  // (e.g. "linkedin.com") and the campaign tag of the link, if it had one.
+  source: { type: String },
+  campaign: { type: String },
   subscribedAt: {
     type: Date,
     default: Date.now,

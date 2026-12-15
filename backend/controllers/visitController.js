@@ -1,6 +1,6 @@
 const Visit = require('../models/Visit');
 const Newsletter = require('../models/Newsletter');
-const { dayOf, daysBefore, visitorCode, isBot, deviceOf, cleanPath, cleanSource, summarise } = require('../utils/visitStats');
+const { dayOf, daysBefore, visitorCode, isBot, deviceOf, cleanPath, cleanCampaign, sourceOf, summarise } = require('../utils/visitStats');
 
 const RANGES = [7, 30, 90];
 
@@ -20,7 +20,8 @@ exports.recordVisit = async (req, res) => {
       day,
       visitor: visitorCode({ ip: req.ip, userAgent, day, secret: process.env.JWT_SECRET }),
       path,
-      source: cleanSource(req.body && req.body.referrer),
+      source: sourceOf({ referrer: req.body.referrer, utmSource: req.body.utmSource }),
+      campaign: cleanCampaign(req.body.utmCampaign),
       device: deviceOf(userAgent),
     });
   } catch (err) {
@@ -37,15 +38,15 @@ exports.getAnalytics = async (req, res) => {
     // Twice the period is read, so the period before can be shown for comparison.
     const prevTo = daysBefore(today, days);
     const prevFrom = daysBefore(today, days * 2 - 1);
-    const rows = await Visit.find({ day: { $gte: prevFrom, $lte: today } }, { day: 1, visitor: 1, path: 1, source: 1, device: 1, _id: 0 })
+    const rows = await Visit.find({ day: { $gte: prevFrom, $lte: today } }, { day: 1, visitor: 1, path: 1, source: 1, campaign: 1, device: 1, _id: 0 })
       .limit(400000)
       .lean();
-    const summary = summarise(rows, { today, days });
-
-    // Sign-ups in the same period, to show how many visitors joined.
+    // Sign-ups in the same period, to show how many visitors joined and from where.
     const since = new Date(`${from}T00:00:00+05:30`);
     const prevSince = new Date(`${prevFrom}T00:00:00+05:30`);
-    summary.signups = await Newsletter.countDocuments({ subscribedAt: { $gte: since } });
+    const joined = await Newsletter.find({ subscribedAt: { $gte: since } }, { source: 1, campaign: 1, _id: 0 }).lean();
+    const summary = summarise(rows, { today, days, signups: joined });
+    summary.signups = joined.length;
 
     const first = await Visit.findOne({}, { day: 1, _id: 0 }).sort({ createdAt: 1 }).lean();
     summary.countingSince = first ? first.day : null;

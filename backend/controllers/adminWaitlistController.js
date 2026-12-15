@@ -6,7 +6,7 @@ const AUDIENCE_LABEL = { self: 'Myself', family: 'A family member', clinician: '
 /** Everyone on the waitlist, newest first, with a count per audience. */
 exports.getWaitlist = async (req, res) => {
   try {
-    const items = await Newsletter.find({}, { email: 1, joiningFor: 1, subscribedAt: 1, _id: 0 })
+    const items = await Newsletter.find({}, { email: 1, joiningFor: 1, source: 1, campaign: 1, subscribedAt: 1, _id: 0 })
       .sort({ subscribedAt: -1 })
       .lean();
     const byAudience = { self: 0, family: 0, clinician: 0, unknown: 0 };
@@ -31,15 +31,17 @@ const csvCell = (value) => {
 /** The same list as a spreadsheet file. */
 exports.getWaitlistCsv = async (req, res) => {
   try {
-    const items = await Newsletter.find({}, { email: 1, joiningFor: 1, subscribedAt: 1, _id: 0 })
+    const items = await Newsletter.find({}, { email: 1, joiningFor: 1, source: 1, campaign: 1, subscribedAt: 1, _id: 0 })
       .sort({ subscribedAt: -1 })
       .lean();
-    const rows = [['Email', 'Joining for', 'Joined on'].map(csvCell).join(',')];
+    const rows = [['Email', 'Joining for', 'Came from', 'Campaign', 'Joined on'].map(csvCell).join(',')];
     for (const item of items) {
       rows.push(
         [
           item.email,
           AUDIENCE_LABEL[item.joiningFor] || 'Not recorded',
+          item.source || 'Not recorded',
+          item.campaign || '',
           item.subscribedAt ? new Date(item.subscribedAt).toISOString() : '',
         ]
           .map(csvCell)

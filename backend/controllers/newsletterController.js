@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const Newsletter = require('../models/Newsletter');
 const { sendMail } = require('../utils/mailer');
+const { sourceOf, cleanCampaign } = require('../utils/visitStats');
 
 // Sent once, when someone joins. Plain text, no claims, and a way out.
 const CONFIRMATION_SUBJECT = "You're on the Triksha waitlist";
@@ -47,7 +48,14 @@ exports.subscribeToNewsletter = async (req, res) => {
     }
 
     const unsubscribeToken = crypto.randomBytes(24).toString('base64url');
-    await Newsletter.create({ email, joiningFor, unsubscribeToken });
+    await Newsletter.create({
+      email,
+      joiningFor,
+      unsubscribeToken,
+      // Site name and campaign tag only, never the full address of the page they came from.
+      source: sourceOf({ referrer: req.body.referrer, utmSource: req.body.utmSource }),
+      campaign: cleanCampaign(req.body.utmCampaign),
+    });
 
     const leaveUrl = `${SITE_URL}/unsubscribe?t=${unsubscribeToken}`;
     // Lets mail apps show their own "Unsubscribe" button. Only added when
