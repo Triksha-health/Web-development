@@ -48,8 +48,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           Joining the waitlist is free and does not create an order, a reservation or a
-          contract to buy. We will email you when Triksha is ready for you. You can ask to be
-          removed at any time.
+          contract to buy. We will email you when Triksha is ready for you. You can leave at
+          any time with the link in your confirmation email.
         </p>
         <p>
           Prices shown on the site are planned prices. They may change, and will be confirmed
@@ -133,7 +133,7 @@ function TermsPage() {
       kicker="Legal"
       title="Terms of use"
       intro="The basic terms for using this website and joining the Triksha waitlist."
-      updated="November 2026"
+      updated="December 2026"
       sections={sections}
     />
   );

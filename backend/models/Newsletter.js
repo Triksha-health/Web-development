@@ -15,6 +15,10 @@ const newsletterSchema = new mongoose.Schema({
     type: String,
     enum: ['self', 'family', 'clinician'],
   },
+  // A random code that goes into the "leave the waitlist" link in the
+  // confirmation email. Whoever has the link can remove this one address,
+  // and nothing else. Entries made before this existed have none.
+  unsubscribeToken: { type: String, index: true, sparse: true },
   subscribedAt: {
     type: Date,
     default: Date.now,
