@@ -20,6 +20,8 @@ import { recordVisit } from "./lib/visits";
 // someone opens their address. This keeps the homepage bundle small.
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage"));
 const AdminWaitlist = lazy(() => import("./pages/AdminWaitlist"));
+// Reached only from the link in the waitlist email.
+const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
 
 function App() {
   const { pathname } = useLocation();
@@ -44,6 +46,7 @@ function App() {
         <Route path="cardiac-digital-twin" element={<DigitalTwinGuide />} />
         <Route path="how-it-works" element={<HowItWorksPage />} />
         <Route path="for-cardiologists" element={<CardiologistsPage />} />
+        <Route path="unsubscribe" element={<UnsubscribePage />} />
         {/* Old addresses: the story and the team now live on the homepage. */}
         <Route path="teams" element={<Navigate to="/#about" replace />} />
         <Route path="about" element={<Navigate to="/#about" replace />} />

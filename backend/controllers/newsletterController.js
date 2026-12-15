@@ -1,16 +1,22 @@
+const crypto = require('crypto');
 const Newsletter = require('../models/Newsletter');
 const { sendMail } = require('../utils/mailer');
 
 // Sent once, when someone joins. Plain text, no claims, and a way out.
 const CONFIRMATION_SUBJECT = "You're on the Triksha waitlist";
-const CONFIRMATION_TEXT = [
+const SITE_URL = (process.env.SITE_URL || 'https://trikshahealth.com').replace(/\/+$/, '');
+const API_URL = (process.env.PUBLIC_API_URL || '').replace(/\/+$/, '');
+
+const confirmationText = (leaveUrl) => [
   'Thank you for joining the Triksha waitlist.',
   '',
   'We will email you once, when Triksha is ready for you. We will not send anything else in the meantime.',
   '',
   'Triksha is in development and is not a certified medical device. It does not diagnose, treat or prevent any disease.',
   '',
-  'If you did not sign up, or you would like to be removed, reply to this email and we will take you off the list.',
+  'If you did not sign up, or you would like to leave the waitlist, open this link:',
+  leaveUrl,
+  'You can also reply to this email and we will take you off the list.',
   '',
   'Triksha',
   'VTY Triksha Health Tech Pvt Ltd',
@@ -40,11 +46,22 @@ exports.subscribeToNewsletter = async (req, res) => {
       return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
     }
 
-    await Newsletter.create({ email, joiningFor });
+    const unsubscribeToken = crypto.randomBytes(24).toString('base64url');
+    await Newsletter.create({ email, joiningFor, unsubscribeToken });
+
+    const leaveUrl = `${SITE_URL}/unsubscribe?t=${unsubscribeToken}`;
+    // Lets mail apps show their own "Unsubscribe" button. Only added when
+    // the public address of this backend is known.
+    const headers = API_URL
+      ? {
+          'List-Unsubscribe': `<${API_URL}/api/newsletter/unsubscribe?t=${unsubscribeToken}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        }
+      : undefined;
 
     // Confirmation email. Not awaited: the signup is already saved, and the
     // visitor should not wait on (or be failed by) the mail server.
-    sendMail({ to: email, subject: CONFIRMATION_SUBJECT, text: CONFIRMATION_TEXT });
+    sendMail({ to: email, subject: CONFIRMATION_SUBJECT, text: confirmationText(leaveUrl), headers });
 
     res.status(200).json({ success: true, message: 'Subscribed successfully!' });
   } catch (err) {
@@ -53,6 +70,27 @@ exports.subscribeToNewsletter = async (req, res) => {
       return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
     }
     console.error('Subscription error:', err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+/**
+ * Leave the waitlist. Takes the code from the link in the confirmation email
+ * and deletes that one address. The answer is the same whether or not the
+ * code matched, so the address cannot be probed.
+ */
+exports.unsubscribe = async (req, res) => {
+  const raw = (req.body && req.body.token) || (req.query && req.query.t);
+  const token = typeof raw === 'string' ? raw.trim() : '';
+  const done = { success: true, message: 'You have been removed from the waitlist.' };
+
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return res.status(200).json(done);
+
+  try {
+    await Newsletter.deleteOne({ unsubscribeToken: token });
+    res.status(200).json(done);
+  } catch (err) {
+    console.error('Unsubscribe error:', err && err.message);
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };

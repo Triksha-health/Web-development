@@ -39,7 +39,8 @@ const sections: LegalSection[] = [
             with whether you are joining for yourself, a family member or your patients.
           </li>
           <li>
-            <strong>Communication content:</strong> emails or messages you send us.
+            <strong>Contact form details:</strong> your name, your organisation if you give
+            one, and the message you write, along with any emails you send us.
           </li>
           <li>
             <strong>Basic visit counts:</strong> we count visits to this website ourselves,
@@ -121,7 +122,8 @@ const sections: LegalSection[] = [
         <p>
           We retain personal data only for as long as needed to fulfil the purposes above, or
           as required by law. Waitlist emails are retained until you unsubscribe or request
-          deletion.
+          deletion. Every waitlist confirmation email has a link that removes your address
+          straight away; you can also reply to that email and we will remove it for you.
         </p>
       </>
     ),
@@ -194,7 +196,7 @@ function PrivacyPolicy() {
       kicker="Legal"
       title="Privacy policy"
       intro="Triksha collects only what is needed and is governed by India’s DPDP Act 2023. This page explains what we collect, why, and how to opt out."
-      updated="November 2026"
+      updated="December 2026"
       sections={sections}
     />
   );

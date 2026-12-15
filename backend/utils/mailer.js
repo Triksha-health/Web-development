@@ -32,7 +32,7 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendMail({ to, subject, text, replyTo }) {
+async function sendMail({ to, subject, text, replyTo, headers }) {
   if (!isConfigured()) return { sent: false, reason: 'not-configured' };
   try {
     // Replies go to the address the caller asked for, else to the team's
@@ -43,6 +43,7 @@ async function sendMail({ to, subject, text, replyTo }) {
       subject,
       text,
       replyTo: replyTo || process.env.REPLY_TO_EMAIL || undefined,
+      headers,
     });
     return { sent: true };
   } catch (err) {
