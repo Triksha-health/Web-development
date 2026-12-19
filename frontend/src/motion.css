@@ -434,3 +434,142 @@ html.js-motion .check-draw path {
     opacity: 0.35;
   }
 }
+
+/* ── "Who Triksha is for": the light in the photo ────────────── */
+/* A soft dark veil over the family photo with one clear patch in it. The
+   patch moves to whoever the situation being read is about. */
+@property --sx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --sy {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 45%;
+}
+@property --rx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 80%;
+}
+@property --ry {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 170%;
+}
+.who-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse var(--rx) var(--ry) at var(--sx) var(--sy),
+    rgba(7, 22, 48, 0) 0%,
+    rgba(7, 22, 48, 0) 46%,
+    rgba(7, 22, 48, 0.66) 100%
+  );
+  transition: opacity 0.8s ease, --sx 1s cubic-bezier(0.3, 0.7, 0.2, 1), --sy 1s cubic-bezier(0.3, 0.7, 0.2, 1),
+    --rx 1s cubic-bezier(0.3, 0.7, 0.2, 1), --ry 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.who-spot[data-on="true"] {
+  opacity: 1;
+}
+.who-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@media (min-width: 768px) {
+  .who-item {
+    transition: opacity 0.45s ease;
+  }
+  .who-list[data-live="true"] .who-item[data-active="false"] {
+    opacity: 0.42;
+  }
+  .who-list[data-live="true"] .who-item[data-active="true"] .who-fill {
+    transform: scaleX(1);
+  }
+  /* The line fills while a situation has the light, then the next one takes it.
+     Hovering one holds it there. */
+  html.js-motion .who-list[data-live="true"][data-paused="false"] .who-item[data-active="true"] .who-fill {
+    animation: whoFill 6.5s linear both;
+  }
+}
+@keyframes whoFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── Alert stack beside the sentence ─────────────────────────── */
+html.js-motion .noise-row {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--c) * 110ms + 250ms);
+}
+html.js-motion [data-reveal]:not(.is-in) .noise-row {
+  transform: translateY(14px);
+}
+html.js-motion .signal-card {
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.75s;
+}
+html.js-motion [data-reveal]:not(.is-in) .signal-card {
+  transform: translateY(22px) scale(0.97);
+}
+
+/* ── The alert sentence ──────────────────────────────────────── */
+/* "ignore" is always the quiet word. */
+.stmt-dim {
+  color: rgb(var(--ink-300));
+}
+
+/* ── Questions ───────────────────────────────────────────────── */
+.faq-toggle {
+  color: rgb(var(--accent-600));
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.faq[open] .faq-toggle {
+  background: rgb(var(--ink));
+  border-color: rgb(var(--ink));
+  color: rgb(var(--canvas));
+}
+.faq-ask {
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.faq-arrow {
+  color: rgb(var(--accent-600));
+  transition: transform 0.25s ease;
+}
+@media (hover: hover) {
+  .faq summary:hover .faq-toggle {
+    border-color: rgb(var(--accent-600));
+  }
+  .faq-ask:hover {
+    border-color: rgb(var(--accent-600));
+    background: rgb(var(--canvas-paper));
+  }
+  .faq-ask:hover .faq-arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* The other words light up in turn as the sentence crosses the screen. */
+@supports (animation-timeline: view()) {
+  html.js-motion .stmt {
+    view-timeline-name: --stmt;
+  }
+  html.js-motion .stmt-word {
+    animation: stmtFill linear both;
+    animation-timeline: --stmt;
+    animation-range: cover calc(8% + var(--w) * 2.2%) cover calc(16% + var(--w) * 2.2%);
+  }
+}
+@keyframes stmtFill {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 1;
+  }
+}
