@@ -66,7 +66,7 @@ export default function UnsubscribePage() {
               <div className="mt-2 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="cta cta-navy disabled:cursor-wait disabled:opacity-70"
                   onClick={leave}
                   disabled={status === "working"}
                 >

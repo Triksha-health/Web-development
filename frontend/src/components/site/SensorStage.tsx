@@ -65,13 +65,13 @@ export default function SensorStage() {
   return (
     <div
       ref={ref}
-      className={`journey relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#0b1d3a] ${live ? "is-live" : ""}`}
+      className={`journey stage !relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[21/10] ${live ? "is-live" : ""}`}
     >
       <div className="journey-poster">
         <img
           src="/img/sensor-v1-800.webp"
           srcSet="/img/sensor-v1-800.webp 800w, /img/sensor-v1-1340.webp 1340w"
-          sizes="(min-width: 1024px) 660px, 92vw"
+          sizes="(min-width: 1440px) 1344px, 94vw"
           alt="Triksha’s first sensor: two green circuit boards, component side up, on a blue work mat"
           width={1340}
           height={760}
@@ -87,7 +87,7 @@ export default function SensorStage() {
         </div>
       )}
       {live && (
-        <p className="pointer-events-none absolute bottom-3 left-4 text-[13px] text-navy-200">
+        <p className="pointer-events-none absolute inset-x-6 bottom-5 text-center text-[13px] text-navy-100">
           <span className="hidden lg:inline">Move the cursor over the boards to turn them</span>
           <span className="lg:hidden">Drag to turn the boards</span>
         </p>

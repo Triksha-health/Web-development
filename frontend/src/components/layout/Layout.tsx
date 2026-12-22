@@ -9,10 +9,6 @@ function Layout() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === "/";
-  // The homepage opens on a dark hero, so the nav starts light-on-dark there.
-  // Starting from the route (not from a measurement) keeps the prerendered
-  // HTML and the first client render identical.
-  const [overHero, setOverHero] = useState(isHome);
 
   useReveal(location.pathname);
   usePointerEffects();
@@ -22,18 +18,13 @@ function Layout() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
-      const hero = isHome ? document.getElementById("top") : null;
-      // Still over the hero while its bottom edge is below the nav.
-      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 64);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
-  }, [isHome]);
+  }, []);
 
   // Section links (/#how) scroll to their section; a new page starts at the top.
   useEffect(() => {
@@ -67,7 +58,9 @@ function Layout() {
       >
         Skip to content
       </a>
-      <Navbar scrolled={scrolled} onDark={isHome && overHero} />
+      {/* Clear at the very top of the homepage, navy glass as soon as the page
+          moves, so nothing ever shows through behind the links. */}
+      <Navbar scrolled={scrolled} onDark={isHome && !scrolled} />
       <main id="main" className="flex-grow">
         <Suspense fallback={<div className="min-h-[60vh]" />}>
           <Outlet />

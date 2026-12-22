@@ -30,48 +30,53 @@ export default function About() {
   return (
     <section id="about" className="sec theme-light">
       <div className="site-wrap flex flex-col gap-14 lg:gap-20">
-        <div className="grid items-start gap-x-16 gap-y-14 lg:grid-cols-2">
         {/* The story */}
-        <div className="flex flex-col gap-[22px] lg:sticky lg:top-28">
+        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.35fr]">
           <h2 className="h-display" data-reveal style={step(0)}>
             Why we started Triksha
           </h2>
-          <p className="lede" data-reveal style={step(1)}>
-            Yashwanth started Triksha after his father’s illness went unnoticed until it was
-            serious. That loss became one question: what if the body’s early signals could be
-            read in time?
-          </p>
-          <p className="lede" data-reveal style={step(2)}>
-            We started with the heart because heart disease so often arrives without any
-            warning at all, and because the families left behind are the ones most ready to
-            listen to an early one.
-          </p>
+          <div className="flex flex-col gap-7 lg:pt-2">
+            <p
+              className="font-display text-[clamp(24px,2.35vw,34px)] font-medium leading-[1.22] tracking-[-0.024em] text-ink-900 [text-wrap:pretty]"
+              data-reveal
+              style={step(1)}
+            >
+              Yashwanth started Triksha after his father’s illness went unnoticed until it was
+              serious. That loss became one question: what if the body’s early signals could be
+              read in time?
+            </p>
+            <p className="lede" data-reveal style={step(2)}>
+              We started with the heart because heart disease so often arrives without any
+              warning at all, and because the families left behind are the ones most ready to
+              listen to an early one.
+            </p>
+          </div>
         </div>
 
         {/* The people */}
         <div>
-          <p className="section-label pb-4">The team</p>
-          <ul className="flex flex-col border-t border-line">
+          <h3 className="pb-6 font-display text-[clamp(23px,1.9vw,28px)] font-medium tracking-[-0.025em]">The team</h3>
+          <ul className="grid gap-6 lg:grid-cols-2">
             {PEOPLE.map((p, i) => (
               <li
                 key={p.name}
                 data-reveal
                 style={step(i)}
-                className="grid grid-cols-[96px_1fr] items-start gap-x-6 gap-y-4 border-b border-line py-8 sm:grid-cols-[144px_1fr] sm:gap-x-8"
+                className="panel grid overflow-hidden sm:grid-cols-[minmax(0,0.82fr)_1fr]"
               >
                 <img
                   src={p.img}
                   alt={p.name}
-                  width={348}
-                  height={410}
+                  width={880}
+                  height={1100}
                   loading="lazy"
-                  className="aspect-[348/410] w-full rounded-2xl object-cover"
+                  className="aspect-[4/5] h-full w-full object-cover"
                 />
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="font-display text-[clamp(22px,2vw,28px)] font-medium leading-[1.2]">
+                <div className="flex flex-col gap-4 p-7 lg:p-8">
+                  <div className="flex flex-col gap-1.5">
+                    <h4 className="font-display text-[clamp(25px,2.1vw,31px)] font-medium leading-[1.08] tracking-[-0.03em]">
                       {p.name}
-                    </h3>
+                    </h4>
                     <span className="section-label">{p.role}</span>
                   </div>
                   <p className="text-body">{p.bio}</p>
@@ -80,7 +85,7 @@ export default function About() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${p.name} on LinkedIn (opens in a new tab)`}
-                    className="text-link inline-flex items-center gap-2 self-start text-[15px] font-semibold"
+                    className="text-link mt-auto inline-flex items-center gap-2 self-start pt-2 text-[15px] font-semibold"
                   >
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
@@ -92,21 +97,20 @@ export default function About() {
             ))}
           </ul>
         </div>
-        </div>
 
         {/* Who supports the work */}
         <div>
-          <p className="section-label pb-4">Supported by</p>
-          <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+          <h3 className="pb-6 font-display text-[clamp(23px,1.9vw,28px)] font-medium tracking-[-0.025em]">Supported by</h3>
+          <ul className="grid divide-y divide-line-strong border-y border-line-strong md:grid-cols-3 md:divide-x md:divide-y-0">
             {SUPPORTERS.map((s, i) => (
               <li
                 key={s.name}
                 data-reveal
                 style={step(i)}
-                className="flex flex-col gap-5 rounded-2xl border border-line bg-canvas-paper p-6 lg:p-7"
+                className="flex flex-col gap-5 py-8 md:px-8 md:py-10 md:first:pl-0 md:last:pr-0"
               >
                 <div className="flex items-center gap-4">
-                  <span className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-white">
+                  <span className="flex h-14 w-14 flex-none items-center justify-center rounded-[16px] bg-white shadow-[inset_0_0_0_1px_rgb(var(--line))]">
                     <img src={s.logo} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 object-contain" />
                   </span>
                   <div className="flex min-w-0 flex-col gap-1">

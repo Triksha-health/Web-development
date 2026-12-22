@@ -5,7 +5,7 @@ import { track } from "../../lib/analytics";
 type Status = { kind: "idle" } | { kind: "ok" } | { kind: "err"; msg: string };
 
 const fieldClass =
-  "w-full rounded-lg border border-navy-400 bg-white px-4 py-3 text-[16px] text-[#14202E] placeholder:text-[#6B7480] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream";
+  "field-dark";
 const labelClass = "text-sm font-semibold text-cream";
 
 const CONTACT_EMAIL = "yashwanth@trikshahealth.com";
@@ -67,7 +67,7 @@ export default function PilotForm() {
 
   if (status.kind === "ok") {
     return (
-      <div role="status" className="flex w-full max-w-[520px] flex-col gap-2 border-t border-navy-500 pt-6">
+      <div role="status" className="flex w-full max-w-[600px] flex-col gap-2 border-t border-navy-500 pt-6">
         <p className="font-display text-xl font-medium text-cream">Thank you. Your message is with us.</p>
         <p className="text-navy-100">We will reply to the email address you gave, usually within a few working days.</p>
       </div>
@@ -75,15 +75,15 @@ export default function PilotForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex w-full max-w-[520px] flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
+    <form onSubmit={onSubmit} noValidate className="flex w-full max-w-[600px] flex-col gap-4 lg:justify-self-end">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
           <label htmlFor="pf-name" className={labelClass}>
             Your name
           </label>
           <input id="pf-name" name="name" autoComplete="name" value={form.name} onChange={set("name")} className={fieldClass} />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <label htmlFor="pf-email" className={labelClass}>
             Work email
           </label>
@@ -99,7 +99,7 @@ export default function PilotForm() {
           />
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <label htmlFor="pf-org" className={labelClass}>
           Hospital or clinic <span className="font-normal text-navy-200">(optional)</span>
         </label>
@@ -112,7 +112,7 @@ export default function PilotForm() {
           className={fieldClass}
         />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <label htmlFor="pf-message" className={labelClass}>
           Message
         </label>

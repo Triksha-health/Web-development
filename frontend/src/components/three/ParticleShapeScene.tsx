@@ -6,7 +6,7 @@ import * as THREE from "three";
  * figure is not repeated down the page.
  *
  *  - shape "heart": a beating human heart (anatomical, not the heart symbol).
- *    `mix` 0 = calm (teal, resting pace),
+ *    `mix` 0 = calm (light blue, resting pace),
  *    1 = drifted (amber, faster). Used beside the alert slider.
  *  - shape "cloud": a soft drifting cloud of dots that gathers into the eye
  *    of the logo. `mix` 0 = the cloud, 1 = the eye. Used by the waitlist form.
@@ -126,13 +126,16 @@ function heartPoints(count: number) {
   const weights = tubes.map((t) => {
     const len = t.a.distanceTo(t.b);
     const rm = (t.r1 + t.r2) * 0.5;
-    return 6.283 * rm * len + 6.283 * (t.r1 * t.r1 + t.r2 * t.r2);
+    // the chambers get extra dots, so their broad fronts do not look hollow
+    return (6.283 * rm * len + 6.283 * (t.r1 * t.r1 + t.r2 * t.r2)) * (t.vessel ? 1 : 1.5);
   });
   const totalW = weights.reduce((a, b) => a + b, 0);
 
   const pos = new Float32Array(count * 3);
   const shade = new Float32Array(count);
   const pulse = new Float32Array(count);
+  const normal = new Float32Array(count * 3);
+  const vein = new Float32Array(count); // 1 = a coronary artery on the surface
   const p = new THREE.Vector3();
   const dir = new THREE.Vector3();
   const n = new THREE.Vector3();
@@ -140,6 +143,60 @@ function heartPoints(count: number) {
   const SCALE = 0.72;
   const LIFT = -0.42; // centres the whole organ on the origin
   let made = 0;
+  const put = (jitter: number, sh: number, pu: number, ve: number) => {
+    shade[made] = sh;
+    pulse[made] = pu;
+    vein[made] = ve;
+    normal[made * 3] = n.x;
+    normal[made * 3 + 1] = n.y;
+    normal[made * 3 + 2] = n.z;
+    pos[made * 3] = p.x * SCALE + (Math.random() - 0.5) * jitter;
+    pos[made * 3 + 1] = (p.y + LIFT) * SCALE + (Math.random() - 0.5) * jitter;
+    pos[made * 3 + 2] = p.z * SCALE + (Math.random() - 0.5) * jitter;
+    made++;
+  };
+
+  // The coronary arteries, drawn as paths seen from the front and laid onto
+  // the surface. They are what makes the shape read as a heart at a glance.
+  const arteries: { path: number[][]; w: number }[] = [
+    { path: [[0.12, 0.52], [0.2, 0.32], [0.2, 0.06], [0.26, -0.22], [0.3, -0.5], [0.34, -0.8]], w: 0.024 }, // down the front
+    { path: [[0.2, 0.2], [0.36, 0.06], [0.5, -0.12], [0.56, -0.3]], w: 0.016 },
+    { path: [[0.23, -0.08], [0.38, -0.24], [0.47, -0.42]], w: 0.014 },
+    { path: [[0.21, 0.02], [0.08, -0.12], [-0.02, -0.3]], w: 0.012 },
+    { path: [[0.27, -0.3], [0.16, -0.46], [0.12, -0.6]], w: 0.012 },
+    { path: [[-0.06, 0.5], [-0.24, 0.36], [-0.42, 0.18], [-0.56, -0.04], [-0.5, -0.26]], w: 0.02 }, // round the right side
+    { path: [[-0.5, 0.06], [-0.34, -0.08], [-0.22, -0.28], [-0.12, -0.46]], w: 0.013 },
+    { path: [[0.2, 0.42], [0.42, 0.34], [0.6, 0.2]], w: 0.016 },
+  ];
+  const veinCount = Math.floor(count * 0.075);
+  const lens = arteries.map((a) =>
+    a.path.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - a.path[i - 1][0], q[1] - a.path[i - 1][1]) : 0), 0)
+  );
+  const lenSum = lens.reduce((a, b) => a + b, 0);
+  arteries.forEach((art, ai) => {
+    const curve = new THREE.CatmullRomCurve3(art.path.map((q) => new THREE.Vector3(q[0], q[1], 0)));
+    const m = Math.floor((veinCount * lens[ai]) / lenSum);
+    for (let k = 0; k < m && made < count; k++) {
+      const u = Math.random();
+      curve.getPoint(u, p);
+      const w = art.w * (1 - 0.55 * u);
+      p.x += (Math.random() + Math.random() - 1) * w;
+      p.y += (Math.random() + Math.random() - 1) * w;
+      p.z = 1.4;
+      // walk straight back until the surface is reached
+      let d = 1;
+      for (let st = 0; st < 40 && d > 0.004; st++) {
+        d = sdf(p);
+        p.z -= d * 0.9;
+        if (p.z < -1) break;
+      }
+      if (d > 0.02) continue;
+      normalAt(p, n);
+      p.addScaledVector(n, 0.012);
+      put(0.004, 1, 1, 1);
+    }
+  });
+
   for (let tries = 0; tries < count * 6 && made < count; tries++) {
     let w = Math.random() * totalW;
     let ti = 0;
@@ -152,15 +209,19 @@ function heartPoints(count: number) {
     p.lerpVectors(t.a, t.b, u);
     dir.randomDirection();
     p.addScaledVector(dir, t.r1 + (t.r2 - t.r1) * u);
-    if (sdf(p) < -0.025) continue; // buried inside a neighbouring part
+    // Where parts melt together the real surface bulges out past each part, so
+    // move the point onto it; only points deep inside a neighbour are dropped.
+    let d = sdf(p);
+    if (d < (t.vessel ? -0.1 : -0.36)) continue;
+    for (let k = 0; k < 4 && Math.abs(d) > 0.004; k++) {
+      normalAt(p, n);
+      p.addScaledVector(n, -d);
+      d = sdf(p);
+    }
+    if (Math.abs(d) > 0.02) continue;
     normalAt(p, n);
     const lit = Math.max(0, n.dot(light));
-    shade[made] = (0.34 + 0.66 * lit) * (t.vessel ? 1.12 : 1);
-    pulse[made] = t.vessel ? 0.2 : 1;
-    pos[made * 3] = p.x * SCALE + (Math.random() - 0.5) * 0.012;
-    pos[made * 3 + 1] = (p.y + LIFT) * SCALE + (Math.random() - 0.5) * 0.012;
-    pos[made * 3 + 2] = p.z * SCALE + (Math.random() - 0.5) * 0.012;
-    made++;
+    put(0.01, (0.4 + 0.6 * lit) * (t.vessel ? 1.1 : 1), t.vessel ? 0.2 : 1, 0);
   }
   // if a few samples were rejected, reuse earlier points so none sit at the origin
   for (let i = made; i < count; i++) {
@@ -170,8 +231,12 @@ function heartPoints(count: number) {
     pos[i * 3 + 2] = pos[j * 3 + 2];
     shade[i] = shade[j];
     pulse[i] = pulse[j];
+    vein[i] = vein[j];
+    normal[i * 3] = normal[j * 3];
+    normal[i * 3 + 1] = normal[j * 3 + 1];
+    normal[i * 3 + 2] = normal[j * 3 + 2];
   }
-  return { pos, shade, pulse };
+  return { pos, shade, pulse, normal, vein };
 }
 
 /** A soft, loose cloud of points, denser toward the middle. */
@@ -213,15 +278,19 @@ export default function ParticleShapeScene({ shape, mix = 0, logoSrc, onReady, c
     camera.position.set(0, 0, isHeart ? 4.6 : 5.6);
     camera.lookAt(0, 0, 0);
 
-    const COUNT = isHeart ? (compact ? 9000 : 15000) : compact ? 4500 : 7000;
+    const COUNT = isHeart ? (compact ? 13000 : 26000) : compact ? 4500 : 7000;
     let positions: Float32Array;
     const shades = new Float32Array(COUNT);
     const pulses = new Float32Array(COUNT); // how much each point moves with the beat
+    const normals = new Float32Array(COUNT * 3); // heart only: which way each point faces
+    const veins = new Float32Array(COUNT);
     if (isHeart) {
       const h = heartPoints(COUNT);
       positions = h.pos;
       shades.set(h.shade);
       pulses.set(h.pulse);
+      normals.set(h.normal);
+      veins.set(h.vein);
     } else {
       positions = cloudPoints(COUNT);
       for (let i = 0; i < COUNT; i++) shades[i] = 0.75 + Math.random() * 0.25;
@@ -241,6 +310,8 @@ export default function ParticleShapeScene({ shape, mix = 0, logoSrc, onReady, c
     geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
     geo.setAttribute("aShade", new THREE.BufferAttribute(shades, 1));
     geo.setAttribute("aPulse", new THREE.BufferAttribute(pulses, 1));
+    geo.setAttribute("aNormal", new THREE.BufferAttribute(normals, 3));
+    geo.setAttribute("aVein", new THREE.BufferAttribute(veins, 1));
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -249,19 +320,20 @@ export default function ParticleShapeScene({ shape, mix = 0, logoSrc, onReady, c
         uMorph: { value: 0 }, // position blend start to target
         uBeat: { value: 0 },
         uScale: { value: 6 },
-        uSize: { value: isHeart ? 1.35 : 2.3 },
-        uColorA: { value: new THREE.Color(isHeart ? "#58d6c0" : "#3d7fd0") },
-        uColorB: { value: new THREE.Color(isHeart ? "#ffab4d" : "#14202e") },
-        uAlpha: { value: isHeart ? 0.9 : 0.92 },
+        uSize: { value: isHeart ? 1.3 : 2.1 },
+        uSolid: { value: isHeart ? 1 : 0 }, // 1 = a solid form: lit, and its dots hold still
+        uColorA: { value: new THREE.Color(isHeart ? "#79b6f5" : "#4e93de") },
+        uColorB: { value: new THREE.Color(isHeart ? "#ffa23d" : "#f3eee3") },
+        uAlpha: { value: 0.92 },
       },
       vertexShader: [
-        "attribute vec3 aTarget; attribute float aSize; attribute float aPhase; attribute float aShade; attribute float aPulse;",
-        "uniform float uTime, uMorph, uBeat, uScale, uSize;",
-        "varying float vShade; varying float vTw;",
+        "attribute vec3 aTarget; attribute float aSize; attribute float aPhase; attribute float aShade; attribute float aPulse; attribute vec3 aNormal; attribute float aVein;",
+        "uniform float uTime, uMorph, uBeat, uScale, uSize, uSolid;",
+        "varying float vShade; varying float vTw; varying float vFace; varying float vRim; varying float vVein;",
         "void main(){",
         "  float mt = clamp(uMorph * 1.6 - aPhase * 0.6, 0.0, 1.0); mt = mt * mt * (3.0 - 2.0 * mt);",
         // while loose, each dot wanders a little on its own
-        "  vec3 wander = vec3(sin(uTime * 0.7 + aPhase * 31.0), cos(uTime * 0.6 + aPhase * 17.0), sin(uTime * 0.5 + aPhase * 23.0)) * 0.07;",
+        "  vec3 wander = vec3(sin(uTime * 0.7 + aPhase * 31.0), cos(uTime * 0.6 + aPhase * 17.0), sin(uTime * 0.5 + aPhase * 23.0)) * mix(0.07, 0.003, uSolid);",
         "  vec3 pos = mix(position + wander, aTarget, mt);",
         // particles lift off their path a little while travelling
         "  float fly = sin(mt * 3.14159);",
@@ -269,21 +341,28 @@ export default function ParticleShapeScene({ shape, mix = 0, logoSrc, onReady, c
         // the chambers squeeze with each beat; the vessels only stir
         "  pos *= 1.0 - uBeat * 0.06 * aPulse;",
         "  vTw = 0.82 + 0.3 * sin(uTime * 1.7 + aPhase * 6.283);",
-        "  vShade = aShade;",
+        "  vShade = aShade; vVein = aVein;",
+        // points on the far side fall back, and the outline catches the light
+        "  vec3 vn = normalize(normalMatrix * (aNormal + vec3(0.0, 0.0, 1e-4)));",
+        "  vFace = mix(1.0, smoothstep(-0.25, 0.45, vn.z), uSolid);",
+        "  vRim = pow(1.0 - clamp(abs(vn.z), 0.0, 1.0), 2.2) * uSolid;",
         "  vec4 mv = modelViewMatrix * vec4(pos, 1.0);",
-        "  gl_PointSize = aSize * uSize * vTw * (uScale / -mv.z);",
+        "  gl_PointSize = aSize * uSize * vTw * mix(1.0, 1.25, aVein) * (uScale / -mv.z);",
         "  gl_Position = projectionMatrix * mv;",
         "}",
       ].join("\n"),
       fragmentShader: [
         "uniform vec3 uColorA, uColorB; uniform float uMix, uAlpha, uBeat;",
-        "varying float vShade; varying float vTw;",
+        "varying float vShade; varying float vTw; varying float vFace; varying float vRim; varying float vVein;",
         "void main(){",
         "  float d = length(gl_PointCoord - 0.5);",
         "  if (d > 0.5) discard;",
         "  float a = smoothstep(0.5, 0.14, d);",
-        "  vec3 col = mix(uColorA, uColorB, uMix) * vShade * (1.0 + uBeat * 0.35);",
-        "  gl_FragColor = vec4(col, a * uAlpha * vTw);",
+        "  vec3 base = mix(uColorA, uColorB, uMix);",
+        "  vec3 col = base * (vShade + vRim * 0.7) * (1.0 + uBeat * 0.35);",
+        "  col = mix(col, mix(base, vec3(1.0), 0.45), vVein * 0.85);",
+        "  float alpha = a * uAlpha * vTw * mix(0.05, 1.0, vFace);",
+        "  gl_FragColor = vec4(col, min(alpha, 1.0));",
         "}",
       ].join("\n"),
       transparent: true,
@@ -402,8 +481,8 @@ export default function ParticleShapeScene({ shape, mix = 0, logoSrc, onReady, c
         if (glow) {
           const m = glow.material as THREE.SpriteMaterial;
           m.color.copy(mat.uniforms.uColorA.value as THREE.Color).lerp(mat.uniforms.uColorB.value as THREE.Color, mixNow);
-          m.opacity = 0.32 + b * 0.3;
-          glow.scale.setScalar(3.0 + b * 0.5);
+          m.opacity = 0.2 + b * 0.2;
+          glow.scale.setScalar(3.4 + b * 0.5);
         }
       } else {
         mat.uniforms.uMorph.value = mixNow;

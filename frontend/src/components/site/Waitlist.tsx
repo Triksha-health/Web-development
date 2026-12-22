@@ -13,9 +13,6 @@ const AUDIENCES = [
 
 type Status = { kind: "idle" } | { kind: "ok"; msg: string } | { kind: "err"; msg: string };
 
-const fieldClass =
-  "w-full rounded-lg border border-[rgb(var(--field-border))] bg-white px-[18px] py-4 text-[17px] text-[#14202E] placeholder:text-[#6B7480] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600";
-
 export default function Waitlist() {
   const [email, setEmail] = useState("");
   const [joiningFor, setJoiningFor] = useState("self");
@@ -62,56 +59,61 @@ export default function Waitlist() {
   };
 
   return (
-    <section id="waitlist" className="sec theme-light">
-      <div className="site-wrap grid items-start gap-x-16 gap-y-10 lg:grid-cols-2">
-        <div className="flex flex-col gap-[18px]" data-reveal>
-          <h2 className="h-display">Join the waitlist</h2>
-          <p className="lede">
-            Join the waitlist for family plans. No spam, just one email when Triksha is ready for
-            you.
-          </p>
-          {/* A cloud of dots gathers into the eye of the logo as this scrolls into view. */}
-          <EndingMark className="mt-2 h-[240px] w-full max-w-[460px] lg:h-[300px]" />
-        </div>
+    // The ending: back to the night sky the page opened on.
+    <section id="waitlist" className="finale sec">
+      <div className="site-wrap flex flex-col items-center text-center">
+        {/* A cloud of dots gathers into the eye of the logo as this scrolls into view. */}
+        <EndingMark className="mb-6 h-[180px] w-full max-w-[560px] sm:h-[240px] lg:mb-8 lg:h-[320px]" />
+        <h2 className="font-display text-[clamp(46px,7.2vw,116px)] font-medium leading-[0.96] tracking-[-0.047em]" data-reveal>
+          Join the waitlist
+        </h2>
+        <p className="lede mt-6" data-reveal>
+          Join the waitlist for family plans. No spam, just one email when Triksha is ready for
+          you.
+        </p>
 
         <form
           onSubmit={onSubmit}
           noValidate
-          className="flex w-full max-w-[560px] flex-col gap-3.5"
+          className="mt-10 flex w-full max-w-[560px] flex-col gap-5 text-left lg:mt-12"
           data-reveal
         >
-          <label htmlFor="wl-email" className="text-sm font-semibold">
-            Email address
-          </label>
-          <input
-            id="wl-email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={status.kind === "err"}
-            aria-describedby="wl-status"
-            className={fieldClass}
-          />
-          <label htmlFor="wl-for" className="text-sm font-semibold">
-            I’m joining for
-          </label>
-          <select
-            id="wl-for"
-            name="joiningFor"
-            value={joiningFor}
-            onChange={(e) => setJoiningFor(e.target.value)}
-            className={fieldClass}
-          >
-            {AUDIENCES.map((a) => (
-              <option key={a.value} value={a.value}>
-                {a.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="wl-email" className="text-[15px] font-semibold">
+              Email address
+            </label>
+            <input
+              id="wl-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={status.kind === "err"}
+              aria-describedby="wl-status"
+              className="field-dark"
+            />
+          </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-[15px] font-semibold">I’m joining for</legend>
+            <div className="choice-row">
+              {AUDIENCES.map((a) => (
+                <label key={a.value} className="choice">
+                  <input
+                    type="radio"
+                    name="joiningFor"
+                    value={a.value}
+                    checked={joiningFor === a.value}
+                    onChange={() => setJoiningFor(a.value)}
+                    className="sr-only"
+                  />
+                  <span>{a.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <button
             type="submit"
             disabled={loading}
@@ -119,13 +121,13 @@ export default function Waitlist() {
           >
             {loading ? "Joining…" : "Join the waitlist"}
           </button>
-          <p id="wl-status" role="status" aria-live="polite" className="min-h-[1.5em] text-[15px] font-semibold">
+          <p id="wl-status" role="status" aria-live="polite" className="min-h-[1.5em] text-center text-[15px] font-semibold">
             {status.kind !== "idle" && (
               <span
                 className={
                   status.kind === "ok"
                     ? "inline-flex items-start gap-2 text-status-done"
-                    : "text-[#9B1C1C]"
+                    : "text-[#ffb4a8]"
                 }
               >
                 {status.kind === "ok" && (
@@ -148,7 +150,7 @@ export default function Waitlist() {
               </span>
             )}
           </p>
-          <p className="text-[13px] text-muted">
+          <p className="-mt-2 text-center text-[14px] text-muted">
             We use your email only for this waitlist. See our{" "}
             <Link to="/privacy" className="text-link font-semibold">
               privacy policy

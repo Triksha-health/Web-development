@@ -122,7 +122,7 @@ export default {
         mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       fontSize: {
-        hero:     ['clamp(2.75rem, 5.9vw, 5.5rem)', { lineHeight: '0.98', letterSpacing: '-0.02em',  fontWeight: '500' }],
+        hero:     ['clamp(2.75rem, 5.9vw, 5.5rem)', { lineHeight: '0.98', letterSpacing: '-0.042em', fontWeight: '500' }],
         display:  ['clamp(2rem, calc(1.375rem + 2.2vw), 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.01em', fontWeight: '500' }],
         eyebrow:  ['0.8125rem',                    { lineHeight: '1.4',  letterSpacing: '0.22em',   fontWeight: '400' }],
       },
@@ -131,6 +131,9 @@ export default {
         tighter:  '-0.025em',
       },
       borderRadius: {
+        panel: 'var(--r-panel)',
+        inner: 'var(--r-inner)',
+        field: 'var(--r-field)',
         '4xl': '2rem',
         '5xl': '2.5rem',
       },
@@ -161,5 +164,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // stage: room for the pinned How it works stage, wide enough AND tall enough.
+    ({ addVariant }) => addVariant('stage', '@media (min-width: 1024px) and (min-height: 640px)'),
+  ],
 };

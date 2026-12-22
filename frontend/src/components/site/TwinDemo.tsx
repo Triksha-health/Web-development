@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import DriftChart, { DayScale } from "./DriftChart";
+import { ALERT_DAY, DAYS, DRIFT_START, bpmOn, driftOnDay as drift } from "./driftDays";
 
 /**
  * "What an alert looks like": an interactive illustration.
@@ -10,33 +12,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * All numbers are made up for illustration. Nothing here is patient data
  * or a claim about how the finished engine performs.
  */
-const DAYS = 30;
-const DRIFT_START = 16; // last day inside normal
-const ALERT_DAY = 24; // day the twin would warn
-
-export const DRIFT_START_DAY = DRIFT_START;
-export const ALERT_ON_DAY = ALERT_DAY;
-/** How far the example signals have drifted on a given day, 0 to 1. */
-export const driftOnDay = (day: number) => Math.min(1, Math.max(0, (day - DRIFT_START) / (DAYS - DRIFT_START)));
-const drift = driftOnDay;
-
-// Chart geometry (SVG units; the chart is drawn 170px tall)
-const CW = 320;
-const CH = 170;
-const BASE_Y = 126; // centre of the "your normal" band
-const BAND_HALF = 20;
-const xOf = (day: number) => ((day - 1) / (DAYS - 1)) * CW;
-// A little day-to-day movement so the line reads as a signal, not a ruler.
-const jitter = (day: number) => Math.sin(day * 2.3) * 3.4 + Math.cos(day * 1.1) * 2.2;
-const yOf = (day: number) => BASE_Y - drift(day) * 92 + jitter(day);
-const linePath = (from: number, to: number) => {
-  let d = "";
-  for (let day = from; day <= to; day++) {
-    d += `${day === from ? "M" : "L"}${xOf(day).toFixed(1)} ${yOf(day).toFixed(1)} `;
-  }
-  return d.trim();
-};
-
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -47,7 +22,7 @@ function prefersReducedMotion() {
 interface TwinDemoProps {
   /** Called whenever the day shown changes (slider, replay or autoplay). */
   onDayChange?: (day: number) => void;
-  /** Shown just above the slider on phones and tablets, so both are on screen together. */
+  /** The heart that answers the slider; fills the left half of the panel. */
   twinSlot?: ReactNode;
 }
 
@@ -126,6 +101,12 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
   const sleepText = p >= 0.5 ? "Less deep sleep" : p > 0.12 ? "Slightly less deep sleep" : "Within your normal";
   const rhrText = rhr > 0 ? `+${rhr} bpm` : "Within your normal";
 
+  // Slider bar: steady days, drifting days, days to come. The handle is 26px wide,
+  // so a day sits at 13px + its share of what is left.
+  const spot = (d: number) => `calc(13px + (100% - 26px) * ${((d - 1) / (DAYS - 1)).toFixed(4)})`;
+  const steady = spot(Math.min(day, DRIFT_START));
+  const track = `linear-gradient(90deg, #4e93de ${steady}, #ffb866 ${steady}, #ffb866 ${spot(day)}, rgba(142, 189, 242, 0.2) ${spot(day)})`;
+
   const rows = [
     { label: "Stress markers", value: stressText, moved: stress > 0 },
     { label: "Sleep pattern", value: sleepText, moved: p > 0.12 },
@@ -133,140 +114,116 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
   ];
 
   return (
-    <div
-      ref={cardRef}
-      className="flex flex-col gap-5 rounded-2xl border border-line bg-canvas-paper p-[clamp(24px,3vw,40px)]"
-    >
-      <p className="text-sm text-muted">Illustrative alert. The engine is in development.</p>
+    <div ref={cardRef} className="stage" style={{ "--glow-x": "26%" } as CSSProperties}>
+      <div className="grid lg:grid-cols-[1fr_1fr]">
+        {/* The heart. It changes colour and pace as the days go by. */}
+        <div className="relative h-[300px] sm:h-[360px] lg:h-auto lg:min-h-[500px]">{twinSlot}</div>
 
-      <div className="flex flex-col gap-1.5" aria-live="polite">
-        <span className="text-[15px] text-body">You, 38. Day {day} of 30.</span>
-        <p className="min-h-[2.3em] font-display text-[clamp(26px,2.6vw,32px)] font-medium leading-[1.15]">
-          {headline}
-        </p>
-      </div>
+        <div className="relative flex flex-col justify-center gap-7 px-[clamp(22px,3.6vw,56px)] pb-6 pt-2 lg:py-12 lg:pl-0">
+          <div className="flex flex-col gap-3" aria-live="polite">
+            <p className="text-[15px] font-medium text-navy-100">You, 38. Day {day} of 30.</p>
+            <p className="min-h-[2.1em] max-w-[17em] font-display text-[clamp(28px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.032em] text-cream [text-wrap:balance]">
+              {headline}
+            </p>
+          </div>
 
-      {/* Drift chart */}
-      <div>
-        <svg
-          viewBox={`0 0 ${CW} ${CH}`}
-          className="block h-[170px] w-full overflow-visible"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Chart of an example signal staying inside a normal band for 16 days, then drifting above it."
-        >
-          {/* the person's normal band, with an edge top and bottom so it reads clearly */}
-          <rect x="0" y={BASE_Y - BAND_HALF} width={CW} height={BAND_HALF * 2} fill="var(--chart-band)" />
-          <line x1="0" x2={CW} y1={BASE_Y - BAND_HALF} y2={BASE_Y - BAND_HALF} stroke="var(--chart-edge)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2={CW} y1={BASE_Y + BAND_HALF} y2={BASE_Y + BAND_HALF} stroke="var(--chart-edge)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          {/* the day the twin would warn */}
-          <line
-            x1={xOf(ALERT_DAY)}
-            x2={xOf(ALERT_DAY)}
-            y1="6"
-            y2={CH}
-            stroke={alerted ? "var(--chart-alert)" : "var(--chart-mark)"}
-            strokeWidth="1.5"
-            strokeDasharray="2 3"
-            vectorEffect="non-scaling-stroke"
-          />
-          {/* days not reached yet */}
-          <path
-            d={linePath(1, DAYS)}
-            fill="none"
-            stroke="var(--chart-future)"
-            strokeWidth="1.5"
-            strokeDasharray="3 4"
-            vectorEffect="non-scaling-stroke"
-          />
-          {/* days so far */}
-          <path
-            d={linePath(1, day)}
-            fill="none"
-            stroke="var(--chart-line)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div className="mt-2 flex justify-between gap-4 text-[13px] text-muted">
-          <span>Shaded band: your normal</span>
-          <span className={alerted ? "text-status-wip" : ""}>Day {ALERT_DAY}: twin warns</span>
+          <dl className="flex flex-col">
+            {rows.map((r) => (
+              <div
+                key={r.label}
+                className="flex items-baseline justify-between gap-4 border-t border-white/10 py-4"
+              >
+                <dt className="text-navy-100">{r.label}</dt>
+                <dd
+                  className={`text-right font-display text-[clamp(17px,1.5vw,21px)] font-medium tabular-nums tracking-[-0.015em] transition-colors duration-300 ${
+                    r.moved ? "text-[#ffb866]" : "text-cream"
+                  }`}
+                >
+                  {r.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="flex min-h-[84px] flex-wrap content-start gap-2 sm:min-h-[36px]">
+            {alerted ? (
+              ["Shared with your cardiologist", "Family notified on high risk", "30-day report"].map(
+                (chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full bg-white/10 px-3.5 py-[7px] text-[13px] font-semibold text-cream"
+                  >
+                    {chip}
+                  </span>
+                )
+              )
+            ) : (
+              <span className="rounded-full border border-white/15 px-3.5 py-[6px] text-[13px] font-semibold text-navy-100">
+                {watching ? "No alert yet. Still watching." : "No alert. Nothing to share."}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
-      <dl className="flex flex-col border-t border-line">
-        {rows.map((r) => (
-          <div
-            key={r.label}
-            className="flex items-baseline justify-between gap-4 border-b border-line py-3.5"
-          >
-            <dt className="text-body">{r.label}</dt>
-            <dd className={`text-right font-semibold ${r.moved ? "text-ink-900" : "text-muted"}`}>
-              {r.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="flex min-h-[34px] flex-wrap gap-2">
-        {alerted ? (
-          ["Shared with your cardiologist", "Family notified on high risk", "30-day report"].map(
-            (chip) => (
-              <span
-                key={chip}
-                className="rounded-full bg-accent-100 px-3 py-[7px] text-[13px] font-semibold text-accent-700"
-              >
-                {chip}
+      {/* The 30 days. The slider is the chart's own time axis: its handle sits
+          exactly under the day being shown (see .drift-area). */}
+      <div className="border-t border-white/10 bg-[#050e1e]/60 px-[clamp(18px,3.6vw,56px)] pb-7 pt-8 lg:pb-9 lg:pt-10">
+        <div className="mb-7 flex items-start justify-between gap-6 lg:mb-9">
+          <div className="flex flex-col gap-2.5">
+            <label htmlFor="twin-day" className="font-display text-[clamp(22px,1.9vw,28px)] font-medium leading-[1.1] tracking-[-0.026em]">
+              Drag through 30 days
+            </label>
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-navy-100">
+              <span>Resting heart rate, beats a minute</span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-[#a9d0fa]" /> Each night
               </span>
-            )
-          )
-        ) : (
-          <span className="rounded-full border border-line px-3 py-[6px] text-[13px] font-semibold text-muted">
-            {watching ? "No alert yet. Still watching." : "No alert. Nothing to share."}
-          </span>
-        )}
-      </div>
-
-      {twinSlot && <div className="lg:hidden">{twinSlot}</div>}
-
-      {/* Slider */}
-      <div className="flex flex-col gap-1 border-t border-line pt-5">
-        <div className="flex items-center justify-between gap-4">
-          <label htmlFor="twin-day" className="text-sm font-semibold">
-            Drag through 30 days
-          </label>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-[#a9d0fa]" /> Trend
+              </span>
+            </p>
+          </div>
           <button
             type="button"
             onClick={playing ? stop : play}
-            className="rounded-lg border border-ink-900 px-3.5 py-1.5 text-[13px] font-semibold transition-colors hover:bg-ink-900 hover:text-canvas-paper active:scale-[0.97]"
+            className="flex min-h-[44px] flex-none items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] px-5 text-[15px] font-semibold text-cream transition-[background-color,color,transform] duration-150 hover:bg-cream hover:text-navy active:scale-[0.97]"
           >
+            <svg aria-hidden="true" width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
+              <path d={playing ? "M0 0h3.2v12H0zM6.8 0H10v12H6.8z" : "M0 .6v10.8a.6.6 0 0 0 .9.5l8.7-5.4a.6.6 0 0 0 0-1L.9.1A.6.6 0 0 0 0 .6Z"} />
+            </svg>
             {playing ? "Pause" : "Replay"}
           </button>
         </div>
-        <input
-          id="twin-day"
-          type="range"
-          className="twin-range"
-          min={1}
-          max={DAYS}
-          step={1}
-          value={day}
-          style={{ "--fill": `${((day - 1) / (DAYS - 1)) * 100}%` } as React.CSSProperties}
-          onChange={(e) => {
-            stop();
-            setDay(Number(e.target.value));
-          }}
-          aria-valuetext={`Day ${day} of 30. ${headline}`}
-        />
-        <div className="flex justify-between text-[13px] text-muted">
-          <span>Day 1</span>
-          <span>Day 30</span>
+
+        <div className="drift-area" data-playing={playing}>
+          <DriftChart
+            day={day}
+            onPick={(d) => {
+              stop();
+              setDay(d);
+            }}
+          />
+          <input
+            id="twin-day"
+            type="range"
+            className="twin-range"
+            min={1}
+            max={DAYS}
+            step={1}
+            value={day}
+            style={{ "--track": track } as CSSProperties}
+            onChange={(e) => {
+              stop();
+              setDay(Number(e.target.value));
+            }}
+            aria-valuetext={`Day ${day} of 30, ${bpmOn(day)} beats a minute. ${headline}`}
+          />
+          <DayScale day={day} />
         </div>
-        <p className="pt-2 text-[13px] text-muted">
-          This is an illustration with example numbers, not real patient data or a
-          measurement of how Triksha performs.
+        <p className="mt-8 text-[13px] leading-relaxed text-navy-200 [text-wrap:pretty]">
+          Illustrative alert. The engine is in development. The numbers are examples, not real
+          patient data or a measurement of how Triksha performs.
         </p>
       </div>
     </div>
