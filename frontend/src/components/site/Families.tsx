@@ -58,10 +58,10 @@ export default function Families() {
   return (
     <section id="families" className="sec theme-light">
       <div className="site-wrap flex flex-col gap-12 lg:gap-14">
-        <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[1.25fr_1fr]">
-          <div className="flex flex-col gap-[18px]" data-reveal>
-            <h2 className="h-display">Who Triksha is for</h2>
-          </div>
+        <div className="flex flex-col gap-6">
+          <h2 className="h-display" data-reveal>
+            Who Triksha is for
+          </h2>
           <p className="lede" data-reveal style={step(1)}>
             Most people only start watching their heart after someone they love has a cardiac
             event. Triksha is for that moment, and for anyone who would rather not wait for it.
@@ -71,7 +71,7 @@ export default function Families() {
         <div ref={ref} className="flex flex-col gap-8 lg:gap-10">
           {/* One wide photo; phones get a tighter crop of the same picture.
               On wide screens the light in it follows the situation being read. */}
-          <div className="relative overflow-hidden rounded-2xl">
+          <div className="relative overflow-hidden rounded-panel">
             <picture>
               <source
                 media="(min-width: 640px)"
@@ -116,10 +116,10 @@ export default function Families() {
                     onAnimationEnd={() => setActive((a) => (a + 1) % ROWS.length)}
                   />
                 </span>
-                <h3 className="font-display text-[clamp(22px,2.1vw,30px)] font-medium leading-[1.15] tracking-[-0.012em] text-ink-900 [text-wrap:balance]">
+                <h3 className="font-display text-[clamp(23px,2.1vw,30px)] font-medium leading-[1.12] tracking-[-0.025em] text-ink-900 [text-wrap:balance]">
                   {r.title}
                 </h3>
-                <p className="text-body">{r.body}</p>
+                <p className="text-[17px] leading-[1.55] text-body">{r.body}</p>
               </li>
             ))}
           </ol>

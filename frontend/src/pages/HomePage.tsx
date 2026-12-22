@@ -16,14 +16,20 @@ function HomePage() {
   return (
     <>
       <Hero />
-      <Families />
+      {/* The page moves between night and day only four times: each light
+          stretch is one sheet laid over the navy ground (.sheet, index.css). */}
+      <div className="sheet">
+        <Families />
+      </div>
       <HowItWorks />
       <AlertSection />
       <Statement />
-      <StatusSection />
-      <Clinicians />
-      <About />
-      <Faq />
+      <div className="sheet">
+        <StatusSection />
+        <Clinicians />
+        <About />
+        <Faq />
+      </div>
       <Waitlist />
     </>
   );

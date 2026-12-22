@@ -44,10 +44,10 @@ html.js-motion [data-reveal="scale"]:not(.is-in) {
 html.js-motion [data-reveal="wipe"]:not(.is-in) {
   opacity: 1;
   transform: none;
-  clip-path: inset(0 0 100% 0 round 16px);
+  clip-path: inset(0 0 100% 0 round 28px);
 }
 html.js-motion [data-reveal="wipe"] {
-  clip-path: inset(0 0 0 0 round 16px);
+  clip-path: inset(0 0 0 0 round 28px);
 }
 /* a rule that draws itself from the left */
 html.js-motion [data-reveal="draw-x"]:not(.is-in) {
@@ -100,6 +100,23 @@ html.js-motion .hero-in {
   }
 }
 
+/* Text lines up with the page's 1440px column on very wide screens. */
+.hero-text,
+.hero-note {
+  padding-inline: max(var(--page-pad), calc((100vw - 1440px) / 2 + var(--page-pad)));
+}
+.hero-text {
+  padding-right: var(--page-pad);
+}
+/* The alert that slides in: glass, so the twin stays visible behind it. */
+.hero-dark .drift-card {
+  background: linear-gradient(160deg, rgba(34, 66, 118, 0.72), rgba(10, 28, 58, 0.78));
+  border: 1px solid rgba(173, 205, 246, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 70px -18px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
 /* ── Dark hero stage ─────────────────────────────────────────── */
 .hero-dark {
   position: relative;
@@ -107,26 +124,21 @@ html.js-motion .hero-in {
   overflow: clip;
   color: #f3eee3;
   background:
-    radial-gradient(60% 70% at 78% 42%, rgba(27, 107, 201, 0.34), rgba(27, 107, 201, 0) 70%),
-    radial-gradient(40% 50% at 12% 100%, rgba(12, 37, 71, 0.9), rgba(12, 37, 71, 0) 70%),
-    linear-gradient(180deg, #040b18 0%, #071630 70%, #071630 100%);
+    radial-gradient(46% 62% at 72% 46%, rgba(38, 112, 200, 0.42), rgba(27, 107, 201, 0) 72%),
+    radial-gradient(90% 40% at 72% 104%, rgba(78, 147, 222, 0.2), rgba(78, 147, 222, 0) 70%),
+    linear-gradient(180deg, #040b18 0%, #061229 55%, #071630 100%);
 }
-/* faint measurement grid, fading out toward the text */
+/* keeps the headline on quiet ground where it meets the figure's glow */
 .hero-dark::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(rgba(142, 189, 242, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(142, 189, 242, 0.07) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(70% 80% at 76% 45%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(70% 80% at 76% 45%, #000 0%, transparent 75%);
+  background: linear-gradient(90deg, rgba(4, 11, 24, 0.72) 0%, rgba(4, 11, 24, 0) 52%);
 }
 .hero-dark .cta-outline {
   color: #f3eee3;
-  border-color: rgba(243, 238, 227, 0.55);
+  border-color: rgba(243, 238, 227, 0.38);
 }
 .hero-dark .cta-outline:hover {
   background: #f3eee3;
@@ -198,9 +210,6 @@ html.js-motion .twin-poster img {
 .site-nav.on-dark .nav-link {
   color: #f3eee3;
 }
-.site-nav.on-dark .nav-link::after {
-  background: #1b6bc9;
-}
 .site-nav.on-dark .nav-burger {
   color: #f3eee3;
 }
@@ -218,14 +227,11 @@ html.js-motion .twin-poster img {
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 2px;
-  background: #1b6bc9;
+  height: 1px;
+  background: #8ebdf2;
   transform: scaleX(0);
   transform-origin: left center;
   pointer-events: none;
-}
-.site-nav.on-dark .scroll-progress {
-  background: #1b6bc9;
 }
 
 /* ── Cursor-reactive depth ───────────────────────────────────────
@@ -280,41 +286,113 @@ html.js-motion .twin-poster img {
   }
 }
 
-/* ── How it works ────────────────────────────────────────────── */
+/* ── How it works: the pinned stage ──────────────────────────── */
+/* All three steps stay on show as titles; the one being told opens up.
+   Without js-motion every description is simply open. */
+.how-more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.how-more > div {
+  overflow: hidden;
+}
+.how-bar {
+  background: rgba(142, 189, 242, 0.18);
+}
+.how-bar > span {
+  display: block;
+  height: 100%;
+  background: #8ebdf2;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.how-step[data-active="true"] .how-bar > span {
+  transform: scaleY(1);
+}
+html.js-motion .how-more {
+  transition: grid-template-rows 0.55s var(--ease-out), opacity 0.35s ease;
+}
+html.js-motion .how-step[data-active="false"] .how-more {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+html.js-motion .how-bar > span {
+  transition: transform 0.55s var(--ease-out);
+}
+.how-title {
+  transition: color 0.3s ease;
+}
+/* The app screen for each step rises into place as the last one leaves. */
+.how-screen {
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.7s var(--ease-out);
+}
+html.js-motion .how-screen {
+  transform: translateY(36px) scale(0.97);
+}
+.how-screen[data-active="true"],
+html.js-motion .how-screen[data-active="true"] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
 
-/* rail that fills as the three steps scroll past (desktop) */
-.steps-rail {
+/* ── Status track ────────────────────────────────────────────── */
+.track-line {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+  left: 6px;
+  top: 8px;
+  bottom: -8px;
   width: 2px;
-  background: #1b6bc9;
-  transform-origin: top center;
-  pointer-events: none;
+  background: rgb(var(--line-strong));
+}
+li:last-child > .track-line {
   display: none;
 }
-
-/* ── Status list ─────────────────────────────────────────────── */
-.pulse-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
+.track-line.is-done {
+  background: rgb(var(--status-done));
+}
+.track-line.is-wip {
+  background: repeating-linear-gradient(180deg, rgb(var(--status-dot)) 0 6px, transparent 6px 12px);
+}
+.track-dot {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: currentColor;
-  vertical-align: 1px;
+  background: rgb(var(--canvas));
+  border: 2px solid rgb(var(--field-border));
 }
-html.js-motion .pulse-dot {
-  animation: dotPulse 2.2s ease-in-out infinite;
+.track-dot.is-done {
+  background: rgb(var(--status-done));
+  border-color: rgb(var(--status-done));
 }
-@keyframes dotPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(201, 120, 30, 0.45);
+.track-dot.is-wip {
+  border-color: rgb(var(--status-dot));
+  background: radial-gradient(circle, rgb(var(--status-dot)) 0 3px, rgb(var(--canvas)) 3.5px);
+}
+@media (min-width: 1024px) {
+  .track-line,
+  li:last-child > .track-line {
+    display: block;
+    left: 7px;
+    right: -7px;
+    top: 6px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
   }
-  50% {
-    box-shadow: 0 0 0 7px rgba(201, 120, 30, 0);
+  li:last-child > .track-line {
+    right: 0;
+    background: linear-gradient(90deg, rgb(var(--line-strong)), rgb(var(--line-strong) / 0));
+  }
+  .track-line.is-wip {
+    background: repeating-linear-gradient(90deg, rgb(var(--status-dot)) 0 6px, transparent 6px 12px);
+  }
+  .track-dot {
+    top: 0;
   }
 }
 
@@ -378,15 +456,6 @@ html.js-motion .check-draw path {
     animation-timeline: scroll(root);
   }
 
-  @media (min-width: 1024px) {
-    html.js-motion .steps-rail {
-      display: block;
-      animation: growY linear both;
-      animation-timeline: view();
-      animation-range: cover 22% cover 78%;
-    }
-  }
-
   html.js-motion .parallax-frame img {
     animation: parallaxY linear both;
     animation-timeline: view();
@@ -410,14 +479,6 @@ html.js-motion .check-draw path {
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes growY {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
   }
 }
 @keyframes parallaxY {
@@ -484,7 +545,7 @@ html.js-motion .check-draw path {
     transition: opacity 0.45s ease;
   }
   .who-list[data-live="true"] .who-item[data-active="false"] {
-    opacity: 0.42;
+    opacity: 0.62;
   }
   .who-list[data-live="true"] .who-item[data-active="true"] .who-fill {
     transform: scaleX(1);

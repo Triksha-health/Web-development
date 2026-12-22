@@ -77,12 +77,12 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
             alt="Triksha"
             width={472}
             height={219}
-            className="h-[52px] w-auto"
+            className="h-[46px] w-auto"
           />
         </Link>
 
         {/* Desktop links (1024px and up; below that they wrap, so the menu takes over) */}
-        <div className="hidden items-center gap-x-7 text-[15px] font-medium lg:flex">
+        <div className="hidden items-center gap-x-8 text-[15px] font-medium lg:flex">
           {LINKS.map((l) => (
             <Link
               key={l.id}
@@ -93,7 +93,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
               {l.label}
             </Link>
           ))}
-          <Link to="/#waitlist" className="cta cta-blue !px-5 !py-3 !text-[15px]">
+          <Link to="/#waitlist" className="cta cta-blue ml-1 !px-5 !py-2.5 !text-[15px]">
             Join the waitlist
           </Link>
         </div>
@@ -111,7 +111,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
           </Link>
           <button
             type="button"
-            className="nav-burger flex h-11 w-11 items-center justify-center rounded-lg text-ink-900 transition-colors hover:bg-canvas-soft"
+            className="nav-burger flex h-11 w-11 items-center justify-center rounded-full text-ink-900 transition-colors hover:bg-canvas-soft"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -141,14 +141,14 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-line bg-canvas-paper shadow-[0_24px_40px_rgba(12,37,71,0.14)] lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto rounded-b-panel border-b border-line bg-canvas shadow-[0_32px_60px_rgba(0,0,0,0.45)] lg:hidden"
       >
         <div className="flex flex-col px-[var(--page-pad)] pb-6 pt-2">
           {LINKS.map((l) => (
             <Link
               key={l.id}
               to={`/#${l.id}`}
-              className="border-b border-line py-4 font-display text-[22px] font-medium text-ink-900 no-underline active:text-accent-600"
+              className="border-b border-line py-[18px] font-display text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink-900 no-underline active:text-accent-600"
             >
               {l.label}
             </Link>

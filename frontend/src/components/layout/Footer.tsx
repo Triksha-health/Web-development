@@ -2,31 +2,32 @@ import { Link } from "react-router-dom";
 import { GUIDES } from "../../content/guides";
 
 const linkClass =
-  "text-cream underline decoration-navy-400 underline-offset-4 transition-colors hover:text-white hover:decoration-cream";
+  "self-start text-navy-100 no-underline underline-offset-4 transition-colors hover:text-cream hover:underline";
 
 function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-navy text-navy-100">
-      <div className="site-wrap flex flex-col gap-10 pb-10 pt-16">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1.2fr_1fr_1fr]">
-          <div className="flex flex-col gap-3.5">
+    <footer className="site-footer text-navy-100">
+      <div className="site-wrap flex flex-col gap-14 pb-12 lg:gap-20">
+        <div className="flex flex-col gap-12 border-t border-white/10 pt-14 lg:flex-row lg:justify-between lg:gap-16 lg:pt-20">
+          <div className="flex flex-col gap-6">
             <img
               src="/img/logo-triksha-on-dark.webp"
               alt="Triksha"
               width={472}
               height={219}
               loading="lazy"
-              className="h-12 w-auto self-start"
+              className="h-[60px] w-auto self-start"
             />
-            <p className="font-display text-xl text-cream">
+            <p className="max-w-[11em] font-display text-[clamp(26px,2.5vw,36px)] font-medium leading-[1.08] tracking-[-0.032em] text-cream">
               Predict cardiac risk, before symptoms.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-[15px]">
-            <span className="text-sm font-semibold text-navy-200">Contact</span>
+          <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="flex flex-col gap-3 text-[15px]">
+            <span className="text-[15px] font-semibold text-cream">Contact</span>
             <a href="mailto:yashwanth@trikshahealth.com" className={linkClass}>
               yashwanth@trikshahealth.com
             </a>
@@ -35,8 +36,8 @@ function Footer() {
             </a>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-[15px]">
-            <span className="text-sm font-semibold text-navy-200">Learn</span>
+          <div className="flex flex-col gap-3 text-[15px]">
+            <span className="text-[15px] font-semibold text-cream">Learn</span>
             {GUIDES.map((g) => (
               <Link key={g.path} to={g.path} className={linkClass}>
                 {g.label}
@@ -44,8 +45,8 @@ function Footer() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-2.5 text-[15px]">
-            <span className="text-sm font-semibold text-navy-200">Company</span>
+          <div className="flex flex-col gap-3 text-[15px]">
+            <span className="text-[15px] font-semibold text-cream">Company</span>
             <Link to="/#about" className={linkClass}>
               About
             </Link>
@@ -60,8 +61,8 @@ function Footer() {
             </a>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-[15px]">
-            <span className="text-sm font-semibold text-navy-200">Legal</span>
+          <div className="flex flex-col gap-3 text-[15px]">
+            <span className="text-[15px] font-semibold text-cream">Legal</span>
             <Link to="/privacy" className={linkClass}>
               Privacy policy
             </Link>
@@ -69,9 +70,10 @@ function Footer() {
               Terms of use
             </Link>
           </div>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 border-t border-navy-500 pt-6 text-[13px]">
+        <div className="flex flex-col gap-2.5 text-[13px] leading-relaxed text-navy-200 lg:flex-row lg:items-end lg:justify-between lg:gap-16 [&>p:first-child]:max-w-[52em]">
           <p>
             Triksha is in development and is not a certified medical device. It does not
             diagnose, treat or prevent any disease. In an emergency, call 112.

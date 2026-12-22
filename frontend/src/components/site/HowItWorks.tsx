@@ -124,7 +124,7 @@ function StepMedia({ step, className, decorative = false, active = true }: StepM
         height={step.height}
         aria-label={decorative ? undefined : step.alt}
         aria-hidden={decorative || undefined}
-        className={`${className} rounded-2xl object-cover`}
+        className={`${className} object-cover`}
       />
     );
   }
@@ -142,27 +142,30 @@ function StepMedia({ step, className, decorative = false, active = true }: StepM
 
 export default function HowItWorks() {
   const [active, setActive] = useState(0);
-  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const markRefs = useRef<(HTMLElement | null)[]>([]);
 
-  // Desktop: the step crossing the middle of the screen drives the pinned stage.
+  // Desktop: the track is three screens long. The third of it crossing the
+  // middle of the screen decides which step the pinned stage is telling.
   useEffect(() => {
-    const els = stepRefs.current.filter((el): el is HTMLElement => !!el);
+    const els = markRefs.current.filter((el): el is HTMLElement => !!el);
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.step));
         });
       },
-      { rootMargin: "-48% 0px -48% 0px", threshold: 0 }
+      { rootMargin: "-50% 0px -50% 0px", threshold: 0 }
     );
     els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   }, []);
 
+  const goTo = (i: number) => markRefs.current[i]?.scrollIntoView({ block: "center" });
+
   return (
     <section id="how" className="sec">
-      <div className="site-wrap flex flex-col gap-14">
-        <div className="flex max-w-[860px] flex-col gap-[18px]" data-reveal>
+      <div className="site-wrap flex flex-col gap-12 lg:gap-16">
+        <div className="flex flex-col gap-6" data-reveal>
           <h2 className="h-display">How Triksha works</h2>
           <p className="lede">
             Fitness wearables count steps and beats. Triksha learns what normal looks like for
@@ -170,97 +173,121 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div className="lg:grid lg:grid-cols-2 lg:gap-16">
-          {/* Steps. Stacked cards on phones and tablets, a scrolling column on desktop. */}
-          <div className="relative grid gap-5 md:grid-cols-2 lg:block">
-            {/* fills as the three steps scroll past (desktop, where supported) */}
-            <span className="steps-rail" aria-hidden="true" />
-            {STEPS.map((s, i) => (
-              <article
-                key={s.tag}
-                ref={(el) => (stepRefs.current[i] = el)}
-                data-step={i}
-                data-reveal
-                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-canvas-paper lg:min-h-[78vh] lg:justify-center lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:py-10"
-              >
-                {/* Phones and tablets: this step's twin panel, above its text.
-                    (On desktop one pinned panel serves all three steps.) */}
-                <div className="relative h-[380px] overflow-hidden bg-[#050e1e] lg:hidden">
+        {/* Phones, tablets and very short windows: one card per step. */}
+        <div className="flex flex-col gap-5 stage:hidden">
+          {STEPS.map((s, i) => (
+            <article key={s.tag} data-reveal className="panel overflow-hidden md:grid md:grid-cols-2">
+              <div className="relative h-[400px] overflow-hidden md:h-auto md:min-h-[560px]">
+                <div className="stage absolute inset-0 !rounded-none">
                   <JourneyTwin focus={TWIN_STORY[i].focus} poster={TWIN_STORY[i].poster} />
-                  <p className="absolute left-5 top-5 z-10 font-display text-lg font-medium text-cream">
-                    {TWIN_STORY[i].caption}
-                  </p>
-                  <p className="absolute bottom-4 left-5 z-10 text-[13px] text-navy-200">
-                    Digital twin, illustration
-                  </p>
                 </div>
-
-                <div
-                  className={`flex flex-col gap-2.5 px-[30px] pb-8 pt-7 transition-colors duration-300 lg:border-l-2 lg:py-2 lg:pl-8 lg:pr-0 ${
-                    active === i ? "lg:border-accent-500" : "lg:border-line"
-                  }`}
-                >
+                <p className="absolute inset-x-6 bottom-5 z-10 flex flex-wrap justify-between gap-x-4 text-[13px] text-navy-100">
+                  <span className="font-semibold text-cream">{TWIN_STORY[i].caption}</span>
+                  <span>Digital twin, illustration</span>
+                </p>
+              </div>
+              <div className="flex flex-col">
+                <div className="flex flex-col gap-3 px-6 pb-8 pt-8 sm:px-8">
                   <p className="section-label">{s.tag}</p>
-                  <h3 className="font-display text-[26px] font-medium leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
+                  <h3 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em]">
                     {s.title}
                   </h3>
-                  <p className="text-body lg:max-w-[30em] lg:text-lg">{s.body}</p>
+                  <p className="text-[17px] text-body">{s.body}</p>
                 </div>
-
-                {/* The app screenshot, kept small so the twin stays the main visual. */}
+                {/* The app screen, rising out of the bottom of the card. */}
                 <div
-                  className={`mx-[30px] mb-8 flex h-[170px] justify-center overflow-hidden rounded-2xl border border-line bg-canvas-soft px-5 lg:mb-0 lg:ml-8 lg:mr-0 lg:mt-7 lg:h-[220px] lg:max-w-[440px] ${
-                    s.kind === "phone" ? "pt-5" : "items-center"
+                  className={`mt-auto flex justify-center overflow-hidden px-6 sm:px-8 ${
+                    s.kind === "phone" ? "h-[300px]" : "pb-8"
                   }`}
                 >
                   <StepMedia
                     step={s}
                     className={
                       s.kind === "phone"
-                        ? "h-auto w-[130px] self-start lg:w-[170px]"
-                        : "h-auto w-full max-w-[280px] rounded-lg lg:max-w-[360px]"
+                        ? "h-auto w-[230px] self-start rounded-[26px]"
+                        : "h-auto w-full max-w-[460px] rounded-inner"
                     }
                   />
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
+            </article>
+          ))}
+        </div>
 
-          {/* Pinned stage (desktop): the twin stays beside the steps and changes with
-              each one. Step 1 moves in to the wrist, step 2 shows reports drifting in,
-              step 3 shows a second twin whose heart has drifted. */}
-          <div className="hidden lg:block">
-            <div className="sticky top-24 h-[min(680px,calc(100vh-8rem))] overflow-hidden rounded-2xl border border-line bg-[#050e1e]">
+        {/* Desktop: a pinned stage. The steps on the left open one at a time, the
+            twin in the middle acts each one out, and the real app screen for it
+            stands on the right. */}
+        <div className="relative hidden h-[280svh] stage:block">
+          {STEPS.map((s, i) => (
+            <div
+              key={s.tag}
+              ref={(el) => (markRefs.current[i] = el)}
+              data-step={i}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 h-1/3"
+              style={{ top: `${(i * 100) / 3}%` }}
+            />
+          ))}
+
+          <div className="stage sticky top-[calc(var(--nav-h)+16px)] h-[calc(100svh-var(--nav-h)-32px)] max-h-[860px]">
+            <div className="absolute inset-y-0 left-[7%] right-[-7%]">
               <JourneyTwin focus={TWIN_STORY[active].focus} poster={TWIN_STORY[active].poster} />
-              <div className="absolute left-6 top-6 z-10" aria-hidden="true">
-                {TWIN_STORY.map((t, i) => (
-                  <p
-                    key={t.caption}
-                    className={`journey-caption absolute left-0 top-0 whitespace-nowrap font-display text-xl font-medium text-cream ${
-                      active === i ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
-                    {t.caption}
-                  </p>
-                ))}
-              </div>
-              <p className="absolute bottom-5 left-6 z-10 text-[13px] text-navy-200">
-                Digital twin, illustration
-              </p>
-              <div
-                className="absolute bottom-6 right-6 z-10 flex gap-2"
-                aria-hidden="true"
-              >
-                {STEPS.map((s, i) => (
-                  <span
-                    key={s.tag}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      active === i ? "w-7 bg-accent-500" : "w-1.5 bg-ink-300"
-                    }`}
-                  />
-                ))}
-              </div>
             </div>
+            {/* quiet ground behind the words */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-[52%] bg-[linear-gradient(90deg,#07142b_0%,#07142b_52%,rgba(7,20,43,0)_100%)]"
+            />
+
+            <ol className="absolute inset-y-0 left-0 z-10 flex w-[37%] flex-col justify-center gap-7 pl-[clamp(28px,3.6vw,56px)]">
+              {STEPS.map((s, i) => (
+                <li key={s.tag} className="how-step relative pl-7" data-active={active === i}>
+                  <span aria-hidden="true" className="how-bar absolute inset-y-1 left-0 w-[2px] overflow-hidden rounded-full">
+                    <span />
+                  </span>
+                  <p className="section-label">{s.tag}</p>
+                  <h3 className="mt-1 font-display text-[clamp(25px,2.35vw,34px)] font-medium leading-[1.1] tracking-[-0.03em]">
+                    <button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      className={`how-title text-left [text-wrap:balance] ${
+                        active === i ? "text-cream" : "text-navy-200 hover:text-cream"
+                      }`}
+                    >
+                      {s.title}
+                    </button>
+                  </h3>
+                  <div className="how-more">
+                    <div>
+                      <p className="pt-3 text-[17px] leading-[1.55] text-navy-100">{s.body}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {STEPS.map((s, i) => (
+              <div
+                key={s.tag}
+                data-active={active === i}
+                aria-hidden={active !== i}
+                className="how-screen absolute inset-y-0 right-[clamp(28px,3.6vw,56px)] z-10 flex items-center"
+              >
+                <StepMedia
+                  step={s}
+                  active={active === i}
+                  className={
+                    s.kind === "phone"
+                      ? "h-auto max-h-[calc(100%-72px)] w-auto max-w-[clamp(230px,20vw,290px)] rounded-[clamp(26px,2.4vw,34px)] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.75),0_0_0_1px_rgba(173,205,246,0.16)]"
+                      : "h-auto w-[clamp(330px,29vw,420px)] rounded-inner shadow-[0_40px_80px_-20px_rgba(0,0,0,0.75),0_0_0_1px_rgba(173,205,246,0.16)]"
+                  }
+                />
+              </div>
+            ))}
+
+            <p className="absolute bottom-7 left-[56%] z-10 -translate-x-1/2 whitespace-nowrap text-center text-[13px] text-navy-100">
+              Digital twin, illustration
+            </p>
           </div>
         </div>
       </div>

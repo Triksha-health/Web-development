@@ -26,16 +26,14 @@
     --status-wip: 240 169 78;
     --status-dot: 201 120 30;
     --field-border: 74 104 153;
-    /* the example chart in the alert card */
-    --chart-band: #2b4e8c;
-    --chart-edge: #6e9bdc;
-    --chart-future: #5b76a6;
-    --chart-line: #f3eee3;
-    --chart-mark: #7c93b8;
-    --chart-alert: #f0a94e;
 
-    --nav-h: 79px;
+    --nav-h: 72px;
     --page-pad: clamp(20px, 3vw, 48px);
+    /* Shapes: buttons are pills, panels use --r-panel, anything inside a
+       panel (photos, screens) --r-inner, form fields --r-field. */
+    --r-panel: clamp(22px, 2.2vw, 32px);
+    --r-inner: 18px;
+    --r-field: 14px;
   }
   .theme-light {
     --ink: 20 32 46; /* #14202E */
@@ -55,12 +53,6 @@
     --status-wip: 143 80 8;
     --status-dot: 201 120 30;
     --field-border: 124 132 143;
-    --chart-band: #d3e2f5;
-    --chart-edge: #1b6bc9;
-    --chart-future: #8d98a7;
-    --chart-line: #14202e;
-    --chart-mark: #7c8795;
-    --chart-alert: #8f5008;
     background-color: rgb(var(--canvas));
     color: rgb(var(--ink));
   }
@@ -79,17 +71,17 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display text-ink-900;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: rgba(27, 107, 201, 0.20);
-    color: #FFFFFF;
+    background: #1b6bc9;
+    color: #ffffff;
   }
 
   /* Deep-linking: anchored sections clear the sticky navbar */
   section[id] {
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: var(--nav-h);
   }
 
   /* Accessibility: a single elegant keyboard focus ring for all interactive
@@ -385,6 +377,39 @@
   }
   .theme-light + .theme-light {
     padding-top: 0;
+    /* no padding of its own to clear the nav, so leave the room here */
+    scroll-margin-top: calc(var(--nav-h) + 48px);
+  }
+  /* Dark sections in a row share a gap the same way. */
+  .sec-join {
+    padding-top: 0;
+  }
+  section.sec-join[id] {
+    scroll-margin-top: calc(var(--nav-h) + 48px);
+  }
+
+  /* The homepage runs dark, light, dark, light, dark. Each light stretch is
+     a sheet laid over the navy page, with rounded corners. */
+  .sheet {
+    border-radius: clamp(28px, 3.4vw, 52px);
+    overflow: clip;
+    background-color: #f7f5f1;
+  }
+
+  /* Raised panel: one radius, a hairline, and a soft light from above. */
+  .panel {
+    position: relative;
+    border-radius: var(--r-panel);
+    border: 1px solid rgb(var(--line));
+    background-color: rgb(var(--canvas-paper));
+  }
+  /* Deep navy stage that the 3D scenes sit on. */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-panel);
+    background: radial-gradient(62% 80% at var(--glow-x, 56%) 42%, #11366b 0%, #0a2348 42%, #060f21 100%);
+    box-shadow: inset 0 0 0 1px rgba(142, 189, 242, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
   .site-section {
     padding-block: 96px;
@@ -408,9 +433,9 @@
   .h-display {
     @apply font-display text-ink-900;
     font-weight: 500;
-    font-size: clamp(32px, calc(22px + 2.2vw), 56px);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    font-size: clamp(38px, calc(20px + 3.7vw), 76px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   /* Plain sentence-case label above a heading or beside a value */
@@ -424,33 +449,37 @@
   }
   .lede {
     @apply text-body;
-    font-size: clamp(17px, 1.35vw, 20px);
-    max-width: 36em;
+    font-size: clamp(17px, 1.4vw, 21px);
+    line-height: 1.5;
+    max-width: 34em;
     text-wrap: pretty;
   }
 
   /* Pill calls to action */
   .cta {
-    @apply inline-flex items-center justify-center rounded-lg font-semibold no-underline;
+    @apply inline-flex items-center justify-center rounded-full font-semibold no-underline;
     font-size: 16px;
-    padding: 16px 28px;
+    line-height: 1.5;
+    white-space: nowrap;
+    padding: 15px 28px;
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
       transform 0.12s ease, box-shadow 0.18s ease;
   }
   .cta:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   .cta-blue {
     @apply bg-accent-500 text-white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(4, 11, 24, 0.3);
   }
   .cta-blue:hover {
-    background-color: #2c7ee0;
-    box-shadow: 0 8px 20px rgba(27, 107, 201, 0.28);
+    background-color: #1a62b8;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 24px -6px rgba(27, 107, 201, 0.5);
   }
   .cta-outline {
     @apply text-ink-900;
-    padding: 14.5px 26px;
-    border: 1.5px solid rgb(var(--ink));
+    padding: 14px 27px;
+    border: 1px solid rgb(var(--ink) / 0.4);
   }
   .cta-outline:hover {
     @apply bg-ink-900 text-canvas-paper;
@@ -466,6 +495,112 @@
   }
   .cta-cream:hover {
     @apply bg-white;
+  }
+
+  /* Form fields on navy: sunk into the panel, brighter when in use. */
+  .field-dark {
+    width: 100%;
+    border-radius: var(--r-field);
+    border: 1px solid rgba(173, 205, 246, 0.42);
+    background-color: rgba(4, 13, 30, 0.55);
+    padding: 14px 18px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #f3eee3;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .field-dark::placeholder {
+    color: #9faec6;
+  }
+  .field-dark:hover {
+    border-color: rgba(173, 205, 246, 0.7);
+  }
+  .field-dark:focus {
+    outline: none;
+    border-color: #8ebdf2;
+    box-shadow: 0 0 0 4px rgba(142, 189, 242, 0.24);
+  }
+
+  /* One choice out of a few, as a row of joined options (stacked on phones). */
+  .choice-row {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    border-radius: calc(var(--r-field) + 4px);
+    border: 1px solid rgba(173, 205, 246, 0.42);
+    background-color: rgba(4, 13, 30, 0.55);
+  }
+  @media (min-width: 640px) {
+    .choice-row {
+      grid-template-columns: auto auto auto; /* spare width is shared evenly */
+    }
+  }
+  .choice > span {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-field);
+    padding: 8px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    color: #c6cfdc;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .choice > span:hover {
+    color: #f3eee3;
+  }
+  .choice > input:checked + span {
+    background-color: #f3eee3;
+    color: #0c2547;
+  }
+  .choice > input:focus-visible + span {
+    outline: 2px solid #8ebdf2;
+    outline-offset: 2px;
+  }
+
+  /* The last stretch of the page, waitlist into footer, is one night sky. */
+  .finale {
+    overflow: clip;
+    background:
+      radial-gradient(48% 46% at 50% 26%, rgba(38, 112, 200, 0.36), rgba(27, 107, 201, 0) 72%),
+      linear-gradient(180deg, #071630 0%, #061229 60%, #050e1e 100%);
+  }
+  .site-footer {
+    background: #050e1e;
+  }
+
+  /* Reading pages open on a navy band, then turn to paper. */
+  .page-head {
+    background:
+      radial-gradient(50% 120% at 82% 0%, rgba(38, 112, 200, 0.34), rgba(27, 107, 201, 0) 72%),
+      #071630;
+    padding-block: clamp(48px, 6vw, 96px) clamp(88px, 8.6vw, 140px);
+  }
+  .page-body {
+    position: relative;
+    margin-top: calc(-1 * clamp(28px, 3.4vw, 52px));
+    border-radius: clamp(28px, 3.4vw, 52px);
+    padding-block: clamp(48px, 5.4vw, 84px) clamp(96px, 9vw, 150px);
+  }
+
+  /* The sample summary, lying on a pale blue desk. */
+  .doc-desk {
+    background: linear-gradient(170deg, #dfe8f3 0%, #c9d8ea 100%);
+  }
+  .doc-page {
+    box-shadow: 0 2px 4px rgba(12, 37, 71, 0.08), 0 30px 60px -20px rgba(12, 37, 71, 0.4);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html.js-motion .doc-page {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.js-motion .doc-desk:hover .doc-page {
+      transform: translateY(-10px);
+    }
   }
 
   .text-link {
@@ -488,18 +623,34 @@
 }
 
 /* ── Sticky nav ─────────────────────────────────────────────── */
-/* Full width. Solid navy with a thin bottom border everywhere except over
-   the homepage hero, where it is transparent (see .on-dark in motion.css). */
+/* Full width. Navy glass everywhere except at the very top of the homepage,
+   where it is clear (see .on-dark in motion.css). */
 .site-nav {
   background: #071630;
-  border-bottom: 1px solid #1b3358;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  border-bottom: 1px solid rgba(142, 189, 242, 0.14);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* The blur sits on a layer of its own, so the open mobile menu inside the
+     header is not trapped by it. */
+  .site-nav:not(.on-dark) {
+    background: transparent;
+  }
+  .site-nav:not(.on-dark)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(7, 22, 48, 0.93);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
 }
 .site-nav .nav-inner {
   width: 100%;
   /* fixed, so the hero can tuck exactly under it (see --nav-h) */
-  height: 78px;
-  padding: 0 var(--page-pad);
+  height: 71px;
+  padding-inline: max(var(--page-pad), calc((100% - 1440px) / 2 + var(--page-pad)));
 }
 .nav-link {
   position: relative;
@@ -512,9 +663,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4px;
+  bottom: 5px;
   height: 1.5px;
-  background: #1b6bc9;
+  background: #8ebdf2;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.22s ease;
@@ -532,10 +683,10 @@
   animation: sigRun 7s linear infinite;
 }
 .sig-calm {
-  animation: sigOut 2.4s ease 5.5s both;
+  animation: sigOut 0.45s ease 6.1s both;
 }
 .sig-drift {
-  animation: sigIn 2.4s ease 5.5s both;
+  animation: sigIn 0.6s ease 6.55s both; /* after the first label has gone, so they never overlap */
 }
 .drift-card {
   animation: driftCardIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 7.9s both;
@@ -556,25 +707,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── How it works: pinned stage ─────────────────────────────── */
-/* A 250ms cross-fade. All three panels share one background, and the
-   outgoing screen stays solid underneath until the new one has faded in,
-   so there is never a hard edge or an empty panel mid-transition. */
-.stage-layer {
-  opacity: 0;
-  z-index: 0;
-  transition: opacity 0.25s ease;
-}
-.stage-layer.is-prev {
-  opacity: 1;
-  z-index: 1;
-  transition: none;
-}
-.stage-layer.is-active {
-  opacity: 1;
-  z-index: 2;
-}
-
 /* ── Twin demo slider ───────────────────────────────────────── */
 .twin-range {
   -webkit-appearance: none;
@@ -586,17 +718,17 @@
   touch-action: pan-y;
 }
 .twin-range::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
-  background: linear-gradient(to right, #1b6bc9 var(--fill, 100%), rgb(var(--line-strong)) var(--fill, 100%));
+  background: linear-gradient(to right, #4e93de var(--fill, 100%), rgb(var(--line-strong)) var(--fill, 100%));
 }
 .twin-range::-moz-range-track {
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: rgb(var(--line-strong));
 }
 .twin-range::-moz-range-progress {
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: #1b6bc9;
 }
@@ -605,19 +737,20 @@
   appearance: none;
   width: 26px;
   height: 26px;
-  margin-top: -10px;
+  margin-top: -11px;
   border-radius: 50%;
-  background: #fbf8f1;
-  border: 2px solid #1b6bc9;
+  background: #f3eee3;
+  border: 7px solid #1b6bc9;
   box-shadow: 0 4px 12px rgba(12, 37, 71, 0.22);
   transition: transform 0.12s ease;
 }
 .twin-range::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #fbf8f1;
-  border: 2px solid #1b6bc9;
+  background: #f3eee3;
+  border: 7px solid #1b6bc9;
   box-shadow: 0 4px 12px rgba(12, 37, 71, 0.22);
 }
 .twin-range:active::-webkit-slider-thumb {
