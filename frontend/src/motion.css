@@ -358,6 +358,13 @@ html.js-motion .how-screen[data-active="true"] {
   user-select: none;
   -webkit-user-select: none;
 }
+/* On its own, without the slider under it. */
+.drift-plot.is-still {
+  cursor: default;
+}
+.drift-plot.is-still .drift-now {
+  bottom: 0;
+}
 .drift-grid {
   position: absolute;
   left: 0;
@@ -720,11 +727,12 @@ html.js-motion .check-draw path {
   transform-origin: left;
 }
 @media (min-width: 768px) {
-  .who-item {
-    transition: opacity 0.45s ease;
+  /* The other two step back in colour only, and stay easy to read. */
+  .who-item :is(h3, p) {
+    transition: color 0.45s ease;
   }
-  .who-list[data-live="true"] .who-item[data-active="false"] {
-    opacity: 0.62;
+  .who-list[data-live="true"] .who-item[data-active="false"] :is(h3, p) {
+    color: rgb(var(--muted));
   }
   .who-list[data-live="true"] .who-item[data-active="true"] .who-fill {
     transform: scaleX(1);

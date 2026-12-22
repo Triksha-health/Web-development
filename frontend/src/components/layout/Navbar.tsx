@@ -67,7 +67,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
       <span className="scroll-progress" aria-hidden="true" />
       <nav
         aria-label="Main"
-        className="nav-inner flex items-center justify-between gap-x-6"
+        className="nav-inner flex items-center justify-between gap-x-3 sm:gap-x-6"
       >
         <Link to="/" aria-label="Triksha home" className="flex flex-none items-center">
           {/* The full logo, name then symbol, exactly as supplied. Only the symbol
@@ -102,9 +102,9 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
         <div className="flex items-center gap-2 lg:hidden">
           <Link
             to="/#waitlist"
-            className={`cta cta-blue !px-4 !py-2.5 !text-[14px] ${
+            className={`cta cta-blue whitespace-nowrap !px-3.5 !py-2.5 !text-[14px] min-[400px]:!px-4 ${
               // The open menu has its own waitlist button; don't show two.
-              open ? "!hidden" : "hidden min-[400px]:inline-flex"
+              open ? "!hidden" : "hidden min-[350px]:inline-flex"
             }`}
           >
             Join the waitlist

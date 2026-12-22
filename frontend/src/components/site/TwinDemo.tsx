@@ -26,6 +26,18 @@ interface TwinDemoProps {
   twinSlot?: ReactNode;
 }
 
+/** What the panel says while steady, while watching, and once it has warned. */
+const HEADLINES = [
+  "Your heart is steady, inside your normal.",
+  "Something small is shifting. Your twin is watching it.",
+  "Your heart is working harder than your normal.",
+];
+const CHIPS = [
+  ["No alert. Nothing to share."],
+  ["No alert yet. Still watching."],
+  ["Shared with your cardiologist", "Family notified on high risk", "30-day report"],
+];
+
 export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
   const [day, setDay] = useState(DAYS);
   const [playing, setPlaying] = useState(false);
@@ -90,11 +102,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
   const alerted = day >= ALERT_DAY;
   const watching = day > DRIFT_START && !alerted;
 
-  const headline = alerted
-    ? "Your heart is working harder than your normal."
-    : watching
-      ? "Something small is shifting. Your twin is watching it."
-      : "Your heart is steady, inside your normal.";
+  const stage = alerted ? 2 : watching ? 1 : 0;
 
   const stressText =
     stress > 0 ? `+${stress}% over ${driftDays} ${driftDays === 1 ? "day" : "days"}` : "Within your normal";
@@ -111,6 +119,11 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
     { label: "Stress markers", value: stressText, moved: stress > 0 },
     { label: "Sleep pattern", value: sleepText, moved: p > 0.12 },
     { label: "Resting heart rate", value: rhrText, moved: rhr > 0 },
+    {
+      label: "What to do next",
+      value: alerted ? "Talk to your doctor" : watching ? "Nothing yet" : "Nothing",
+      moved: false,
+    },
   ];
 
   return (
@@ -122,20 +135,26 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
         <div className="relative flex flex-col justify-center gap-7 px-[clamp(22px,3.6vw,56px)] pb-6 pt-2 lg:py-12 lg:pl-0">
           <div className="flex flex-col gap-3" aria-live="polite">
             <p className="text-[15px] font-medium text-navy-100">You, 38. Day {day} of 30.</p>
-            <p className="min-h-[2.1em] max-w-[17em] font-display text-[clamp(28px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.032em] text-cream [text-wrap:balance]">
-              {headline}
-            </p>
+            {/* All three share one grid cell, so the panel never changes height and
+                the slider below stays put while it is dragged. Same for the chips. */}
+            <div className="grid max-w-[17em] font-display text-[clamp(28px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.032em] text-cream [text-wrap:balance]">
+              {HEADLINES.map((text, i) => (
+                <p key={text} className={`[grid-area:1/1] ${i === stage ? "" : "invisible"}`}>
+                  {text}
+                </p>
+              ))}
+            </div>
           </div>
 
           <dl className="flex flex-col">
             {rows.map((r) => (
               <div
                 key={r.label}
-                className="flex items-baseline justify-between gap-4 border-t border-white/10 py-4"
+                className="flex items-baseline justify-between gap-3 border-t border-white/10 py-4 sm:gap-4"
               >
                 <dt className="text-navy-100">{r.label}</dt>
                 <dd
-                  className={`text-right font-display text-[clamp(17px,1.5vw,21px)] font-medium tabular-nums tracking-[-0.015em] transition-colors duration-300 ${
+                  className={`text-right font-display text-[16px] font-medium sm:text-[clamp(17px,1.5vw,21px)] tabular-nums tracking-[-0.015em] transition-colors duration-300 ${
                     r.moved ? "text-[#ffb866]" : "text-cream"
                   }`}
                 >
@@ -145,23 +164,24 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
             ))}
           </dl>
 
-          <div className="flex min-h-[84px] flex-wrap content-start gap-2 sm:min-h-[36px]">
-            {alerted ? (
-              ["Shared with your cardiologist", "Family notified on high risk", "30-day report"].map(
-                (chip) => (
+          <div className="grid">
+            {CHIPS.map((chips, i) => (
+              <div
+                key={i}
+                className={`flex flex-wrap content-start gap-2 [grid-area:1/1] ${i === stage ? "" : "invisible"}`}
+              >
+                {chips.map((chip) => (
                   <span
                     key={chip}
-                    className="rounded-full bg-white/10 px-3.5 py-[7px] text-[13px] font-semibold text-cream"
+                    className={`rounded-full border px-3.5 py-[6px] text-[13px] font-semibold ${
+                      i === 2 ? "border-transparent bg-white/10 text-cream" : "border-white/15 text-navy-100"
+                    }`}
                   >
                     {chip}
                   </span>
-                )
-              )
-            ) : (
-              <span className="rounded-full border border-white/15 px-3.5 py-[6px] text-[13px] font-semibold text-navy-100">
-                {watching ? "No alert yet. Still watching." : "No alert. Nothing to share."}
-              </span>
-            )}
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -217,7 +237,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
               stop();
               setDay(Number(e.target.value));
             }}
-            aria-valuetext={`Day ${day} of 30, ${bpmOn(day)} beats a minute. ${headline}`}
+            aria-valuetext={`Day ${day} of 30, ${bpmOn(day)} beats a minute. ${HEADLINES[stage]}`}
           />
           <DayScale day={day} />
         </div>

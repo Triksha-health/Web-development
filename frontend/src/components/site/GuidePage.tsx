@@ -7,6 +7,8 @@ export interface GuideSection {
   id: string;
   title: string;
   body: ReactNode;
+  /** A picture under the text, as wide as the column (see GuideFigures). */
+  figure?: ReactNode;
 }
 
 interface GuidePageProps {
@@ -79,15 +81,17 @@ export default function GuidePage({ guide, kicker, intro, inShort, sections }: G
             </ol>
           </nav>
 
-          <article className="flex max-w-[720px] flex-col gap-14">
+          {/* Text keeps a comfortable line length; pictures use the whole column. */}
+          <article className="flex min-w-0 flex-col gap-14 [&>div]:max-w-[720px]">
             {sections.map((s) => (
               <section key={s.id} id={s.id} className="scroll-mt-24">
                 <h2 className="mb-4 font-display text-[clamp(26px,2.4vw,36px)] font-medium leading-[1.1] tracking-[-0.03em]">
                   {s.title}
                 </h2>
-                <div className="flex flex-col gap-3 text-[18px] leading-[1.6] text-body [&_a]:text-accent-600 [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-2 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-medium [&_h3]:text-ink-900 [&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:pl-5 [&_strong]:font-semibold [&_strong]:text-ink-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5">
+                <div className="flex max-w-[720px] flex-col gap-3 text-[18px] leading-[1.6] text-body [&_a]:text-accent-600 [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-2 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-medium [&_h3]:text-ink-900 [&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:pl-5 [&_strong]:font-semibold [&_strong]:text-ink-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5">
                   {s.body}
                 </div>
+                {s.figure && <div className="mt-9">{s.figure}</div>}
               </section>
             ))}
 

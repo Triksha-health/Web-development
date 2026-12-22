@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import GuidePage, { type GuideSection } from "../components/site/GuidePage";
+import { HealthBookScreen, SensorPhoto, TwinPicture } from "../components/site/GuideFigures";
 import { guideFor } from "../content/guides";
 
 const guide = guideFor("/how-it-works")!;
@@ -21,6 +22,7 @@ const sections: GuideSection[] = [
   {
     id: "senses",
     title: "Step 1. A wristband reads you every day",
+    figure: <SensorPhoto />,
     body: (
       <>
         <p>The wristband measures five things, quietly, all day:</p>
@@ -41,6 +43,7 @@ const sections: GuideSection[] = [
   {
     id: "remembers",
     title: "Step 2. Your Health Book keeps every report",
+    figure: <HealthBookScreen />,
     body: (
       <>
         <p>
@@ -58,6 +61,7 @@ const sections: GuideSection[] = [
   {
     id: "simulates",
     title: "Step 3. The twin warns you, with the evidence",
+    figure: <TwinPicture step={3} alt="A figure made of dots, with a second, fainter figure beside it showing a possible future" />,
     body: (
       <>
         <p>
@@ -128,8 +132,8 @@ const sections: GuideSection[] = [
           </li>
         </ul>
         <p>
-          Triksha cannot be bought today. We are running a hospital pilot first, so it is tested
-          with real patients before anyone pays for it.
+          Triksha cannot be bought today. Our first hospital pilot is being planned, so that it is
+          tested with real patients before anyone pays for it.
         </p>
       </>
     ),

@@ -31,7 +31,7 @@ export const GUIDES: Guide[] = [
     description:
       "A cardiac digital twin is a computer model of one person’s heart health, kept up to date with their own data. What it is, the kinds that exist, and what it cannot do.",
     published: "2026-12-10",
-    updated: "2026-12-10",
+    updated: "2026-12-22",
     faqs: [
       {
         q: "What is a cardiac digital twin in simple words?",
@@ -59,7 +59,7 @@ export const GUIDES: Guide[] = [
     description:
       "How Triksha works, step by step: a wristband reads daily signals, the Health Book keeps every report, and a digital twin flags drift from your own normal.",
     published: "2026-12-10",
-    updated: "2026-12-10",
+    updated: "2026-12-22",
   },
   {
     path: "/for-cardiologists",
@@ -69,7 +69,7 @@ export const GUIDES: Guide[] = [
     description:
       "What Triksha gives a cardiologist: a one-page summary of a patient’s drift with the supporting signals. Now seeking hospitals and cardiologists for a first pilot.",
     published: "2026-12-10",
-    updated: "2026-12-10",
+    updated: "2026-12-22",
   },
 ];
 

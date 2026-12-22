@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import GuidePage, { type GuideSection } from "../components/site/GuidePage";
+import { SensorPhoto, SummarySheet } from "../components/site/GuideFigures";
 import { guideFor } from "../content/guides";
 
 const guide = guideFor("/for-cardiologists")!;
@@ -21,6 +22,7 @@ const sections: GuideSection[] = [
   {
     id: "summary",
     title: "What you receive: a one-page summary",
+    figure: <SummarySheet />,
     body: (
       <>
         <p>
@@ -33,8 +35,7 @@ const sections: GuideSection[] = [
           <li>The supporting signals, with how much each one changed.</li>
         </ul>
         <p>
-          The sample shown on the <Link to="/#clinicians">homepage</Link> uses example data. It
-          is not real patient data and not a diagnosis.
+          The sample below uses example data. It is not real patient data and not a diagnosis.
         </p>
       </>
     ),
@@ -88,6 +89,7 @@ const sections: GuideSection[] = [
   {
     id: "status",
     title: "Where the work stands",
+    figure: <SensorPhoto />,
     body: (
       <>
         <ul>

@@ -49,8 +49,8 @@ const dot = (n: { x: number; y: number }) => `M${n.x.toFixed(1)} ${n.y.toFixed(1
 
 interface Props {
   day: number;
-  /** Dragging or clicking on the chart itself picks a day. */
-  onPick: (day: number) => void;
+  /** Dragging or clicking on the chart itself picks a day. Leave out for a still chart. */
+  onPick?: (day: number) => void;
 }
 
 export default function DriftChart({ day, onPick }: Props) {
@@ -64,15 +64,15 @@ export default function DriftChart({ day, onPick }: Props) {
     const r = plot.current?.getBoundingClientRect();
     if (!r) return;
     const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    onPick(1 + Math.round(f * (DAYS - 1)));
+    onPick?.(1 + Math.round(f * (DAYS - 1)));
   };
 
   return (
     <div
       ref={plot}
-      className="drift-plot"
+      className={`drift-plot ${onPick ? "" : "is-still"}`}
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
+        if (!onPick || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         pick(e);
       }}

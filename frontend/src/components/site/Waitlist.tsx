@@ -60,13 +60,20 @@ export default function Waitlist() {
 
   return (
     // The ending: back to the night sky the page opened on.
-    <section id="waitlist" className="finale sec">
+    <section className="finale sec" aria-labelledby="waitlist">
       <div className="site-wrap flex flex-col items-center text-center">
         {/* A cloud of dots gathers into the eye of the logo as this scrolls into view. */}
         <EndingMark className="mb-6 h-[180px] w-full max-w-[560px] sm:h-[240px] lg:mb-8 lg:h-[320px]" />
-        <h2 className="font-display text-[clamp(46px,7.2vw,116px)] font-medium leading-[0.96] tracking-[-0.047em]" data-reveal>
-          Join the waitlist
-        </h2>
+        {/* Links land here, not on the mark above, so the form is on screen too.
+            The id sits on a wrapper because the heading itself moves as it appears. */}
+        <div id="waitlist" className="scroll-mt-[calc(var(--nav-h)+28px)]">
+          <h2
+            className="font-display text-[clamp(46px,7.2vw,116px)] font-medium leading-[0.96] tracking-[-0.047em]"
+            data-reveal
+          >
+            Join the waitlist
+          </h2>
+        </div>
         <p className="lede mt-6" data-reveal>
           Join the waitlist for family plans. No spam, just one email when Triksha is ready for
           you.

@@ -40,7 +40,7 @@ export interface FaqItem {
 export const FAQS: FaqItem[] = [
   {
     q: "Can I buy Triksha today?",
-    a: "Not yet. We are running a hospital pilot first so Triksha is tested with real patients before anyone pays for it. Join the waitlist and we will tell you when family plans open.",
+    a: "Not yet. Our first hospital pilot is being planned, so that Triksha is tested with real patients before anyone pays for it. Join the waitlist and we will tell you when family plans open.",
   },
   {
     q: "Is Triksha a medical device? Can it replace my doctor?",
