@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import HeroAlertCard from "./HeroAlertCard";
 import HeroTwin from "./HeroTwin";
 
 /** Position in the hero's load-in sequence. */
@@ -63,21 +64,7 @@ export default function Hero() {
           <span className="text-navy-200">Digital twin, illustration</span>
         </div>
 
-        <div className="drift-card absolute bottom-0 left-0 w-[min(340px,100%)] rounded-[24px] p-6 text-cream lg:bottom-10 lg:left-auto lg:right-[var(--page-pad)]">
-          <div className="flex items-center justify-between gap-3 text-[13px]">
-            <span className="font-semibold text-[#ffb866]">Twin noticed a drift</span>
-            <span className="text-navy-100">Illustrative</span>
-          </div>
-          <p className="mt-3 font-display text-[22px] font-medium leading-[1.15] tracking-[-0.02em]">
-            Your stress and sleep have shifted over 14 days.
-          </p>
-          <p className="mt-2.5 text-[15px] leading-[1.5] text-navy-100">
-            Resting heart rate up 5 bpm. Deep sleep down. Worth a check-in with your doctor.
-          </p>
-          <p className="mt-4 border-t border-white/10 pt-3.5 text-[13px] font-semibold text-accent-300">
-            Report ready for your cardiologist
-          </p>
-        </div>
+        <HeroAlertCard className="absolute bottom-0 left-0 w-[min(340px,100%)] lg:bottom-10 lg:left-auto lg:right-[var(--page-pad)]" />
       </div>
 
       {/* Where Triksha stands, said plainly on the first screen. */}

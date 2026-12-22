@@ -691,6 +691,9 @@
 .drift-card {
   animation: driftCardIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 7.9s both;
 }
+.drift-card.is-closing {
+  animation: driftCardOut 0.2s ease both;
+}
 @keyframes sigRun {
   to { transform: translateX(-480px); }
 }
@@ -703,8 +706,12 @@
   to { opacity: 1; }
 }
 @keyframes driftCardIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  /* hidden, not just clear, so its close button cannot be tabbed to early */
+  from { opacity: 0; visibility: hidden; transform: translateY(18px); }
+  to { opacity: 1; visibility: visible; transform: translateY(0); }
+}
+@keyframes driftCardOut {
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
 
 /* ── Twin demo slider ───────────────────────────────────────── */
@@ -717,41 +724,41 @@
   cursor: pointer;
   touch-action: pan-y;
 }
+/* --track is the whole bar, set by the chart: blue for the steady days, amber
+   for the drifting ones, pale for the days still to come. */
 .twin-range::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: linear-gradient(to right, #4e93de var(--fill, 100%), rgb(var(--line-strong)) var(--fill, 100%));
+  background: var(--track);
 }
 .twin-range::-moz-range-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: rgb(var(--line-strong));
-}
-.twin-range::-moz-range-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: #1b6bc9;
+  background: var(--track);
 }
 .twin-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 26px;
   height: 26px;
-  margin-top: -11px;
+  margin-top: -10px;
   border-radius: 50%;
-  background: #f3eee3;
-  border: 7px solid #1b6bc9;
-  box-shadow: 0 4px 12px rgba(12, 37, 71, 0.22);
-  transition: transform 0.12s ease;
+  background: radial-gradient(circle at 50% 30%, #ffffff, #ece5d6);
+  border: 0;
+  box-shadow: 0 0 0 5px rgba(142, 189, 242, 0.2), 0 6px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .twin-range::-moz-range-thumb {
   box-sizing: border-box;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #f3eee3;
-  border: 7px solid #1b6bc9;
-  box-shadow: 0 4px 12px rgba(12, 37, 71, 0.22);
+  background: radial-gradient(circle at 50% 30%, #ffffff, #ece5d6);
+  border: 0;
+  box-shadow: 0 0 0 5px rgba(142, 189, 242, 0.2), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.twin-range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 8px rgba(142, 189, 242, 0.24), 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 .twin-range:active::-webkit-slider-thumb {
   transform: scale(1.12);

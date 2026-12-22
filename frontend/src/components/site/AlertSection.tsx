@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
-import TwinDemo, { driftOnDay } from "./TwinDemo";
+import TwinDemo from "./TwinDemo";
+import { driftOnDay } from "./driftDays";
 import { canRunScene } from "./JourneyTwin";
 
 const ParticleShapeScene = lazy(() => import("../three/ParticleShapeScene"));
