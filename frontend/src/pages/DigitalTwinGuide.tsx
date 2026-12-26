@@ -194,8 +194,8 @@ const sections: GuideSection[] = [
           </li>
         </ul>
         <p>
-          Triksha is in development and is not yet cleared by CDSCO, India’s medical device
-          regulator. We are working towards that clearance before making any clinical claim.
+          Triksha is not a certified medical device and is not yet cleared by CDSCO, India’s
+          medical device regulator. We are working towards that clearance before making any clinical claim.
         </p>
       </>
     ),

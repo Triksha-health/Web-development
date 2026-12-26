@@ -14,7 +14,7 @@ const confirmationText = (leaveUrl) => [
   '',
   'We will email you once, when Triksha is ready for you. We will not send anything else in the meantime.',
   '',
-  'Triksha is in development and is not a certified medical device. It does not diagnose, treat or prevent any disease.',
+  'Triksha is not a certified medical device. It does not diagnose, treat or prevent any disease.',
   '',
   'If you did not sign up, or you would like to leave the waitlist, open this link:',
   leaveUrl,

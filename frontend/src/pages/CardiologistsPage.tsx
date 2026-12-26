@@ -159,7 +159,7 @@ const sections: GuideSection[] = [
             <strong>Health Book:</strong> working.
           </li>
           <li>
-            <strong>Early signal engine and twin simulation:</strong> in development.
+            <strong>Early signal engine and twin simulation:</strong> being built now.
           </li>
           <li>
             <strong>Hospital pilot and regulatory review:</strong> next.
@@ -213,7 +213,7 @@ export default function CardiologistsPage() {
       inShort={[
         "You receive a one-page summary of what changed for a patient, with its timeline and the supporting signals.",
         "Every alert shows which signals moved and by how much.",
-        "Triksha is in development and makes no clinical claim. It is not yet cleared by CDSCO.",
+        "Triksha is not a certified medical device and makes no clinical claim. It is not yet cleared by CDSCO.",
         "We are looking for hospitals and cardiologists for a first clinical pilot.",
       ]}
       sections={sections}

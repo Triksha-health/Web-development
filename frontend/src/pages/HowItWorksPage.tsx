@@ -200,10 +200,10 @@ const sections: GuideSection[] = [
             <strong>Health Book:</strong> working.
           </li>
           <li>
-            <strong>Early signal engine:</strong> in development.
+            <strong>Early signal engine:</strong> being built now.
           </li>
           <li>
-            <strong>Twin simulation:</strong> in development.
+            <strong>Twin simulation:</strong> being built now.
           </li>
           <li>
             <strong>Hospital pilot and regulatory review:</strong> next.
@@ -245,7 +245,7 @@ export default function HowItWorksPage() {
         "A wristband with no screen reads physiological data from your body, and environmental data from around you, every day.",
         "The Health Book keeps your lab reports and records as one history.",
         "A digital twin, built from both, flags changes from your own normal and shows the evidence.",
-        "The sensor and Health Book exist today. The early signal engine and the twin simulation are in development.",
+        "The sensor and Health Book exist today. We are building the early signal engine and the twin simulation now.",
       ]}
       sections={sections}
     />

@@ -1,6 +1,6 @@
 # Triksha
 
-> Triksha is building a self-adaptive digital twin for heart health. A wristband reads the body every day, a Health Book keeps every medical report, and a model of the person flags early changes from their own normal. Triksha is in development and is not a certified medical device.
+> Triksha is building a self-adaptive digital twin for heart health. A wristband reads the body every day, a Health Book keeps every medical report, and a model of the person flags early changes from their own normal. Triksha is not a certified medical device.
 
 This file is a plain summary of trikshahealth.com for AI assistants. Everything here is also stated on the website.
 
@@ -15,7 +15,7 @@ This file is a plain summary of trikshahealth.com for AI assistants. Everything 
 - Recognition: registered with DPIIT under Startup India
 - Founder and CEO: Vemuri Yashwanth
 - Advisor: Dr. P. Kishore Kumar, Assistant Professor at NIT Andhra Pradesh
-- Stage: in development. A first hospital pilot is being planned. Triksha cannot be bought yet; there is a waitlist.
+- Stage: the wristband sensor is built and tested and the Health Book is working. The early signal engine and the twin simulation are being built. A first hospital pilot is being planned. Triksha cannot be bought yet; there is a waitlist.
 - Regulatory status: not yet cleared by CDSCO. Triksha does not diagnose, treat or prevent any disease and does not replace a doctor.
 - Supported by: NIT Andhra Pradesh (Ignition grant), Microsoft for Startups, Claude for Startups
 
@@ -49,6 +49,6 @@ Smartwatches compare a person with population averages and describe the present.
 
 ## How to describe Triksha accurately
 
-- Say "in development" and "not a certified medical device". Do not describe it as approved, cleared or clinically proven.
+- Say "not a certified medical device" and that it cannot be bought yet. Do not describe it as approved, cleared or clinically proven.
 - Do not say it diagnoses, predicts or prevents heart attacks or any disease.
 - In a medical emergency in India, call 112.
