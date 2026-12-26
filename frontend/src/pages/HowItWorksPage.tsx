@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import GuidePage, { type GuideSection } from "../components/site/GuidePage";
-import { HealthBookScreen, SensorPhoto, TwinPicture } from "../components/site/GuideFigures";
+import { HealthBookScreen, SensorPhoto, SummarySheet, TwinPicture } from "../components/site/GuideFigures";
 import { guideFor } from "../content/guides";
 
 const guide = guideFor("/how-it-works")!;
@@ -27,11 +27,24 @@ const sections: GuideSection[] = [
       <>
         <p>The wristband measures five things, quietly, all day:</p>
         <ul>
-          <li>Heart rate</li>
-          <li>Heart-rate variability</li>
-          <li>Breathing</li>
-          <li>Temperature</li>
-          <li>Movement</li>
+          <li>
+            <strong>Heart rate:</strong> how many times your heart beats in a minute. The resting
+            rate is the most useful, because exercise and stress do not hide it.
+          </li>
+          <li>
+            <strong>Heart-rate variability:</strong> the small differences in time between one
+            beat and the next. It is steadiest to compare at night.
+          </li>
+          <li>
+            <strong>Breathing:</strong> how many breaths you take in a minute.
+          </li>
+          <li>
+            <strong>Temperature:</strong> how far your skin temperature is from its usual level.
+          </li>
+          <li>
+            <strong>Movement:</strong> how active you are. It also helps explain the other four: a
+            fast heart on the stairs is expected, a fast heart at rest is not.
+          </li>
         </ul>
         <p>
           The band is only the data layer. It collects; it does not judge. The first version of
@@ -96,6 +109,42 @@ const sections: GuideSection[] = [
     ),
   },
   {
+    id: "example",
+    title: "An example, from first change to doctor",
+    figure: <SummarySheet />,
+    body: (
+      <>
+        <p>
+          This follows the sample summary below. The person and the numbers are made up, to show
+          how the parts are meant to fit together.
+        </p>
+        <ul>
+          <li>
+            <strong>Days 1 to 17:</strong> the twin learns this person’s usual range. Their resting
+            heart rate is about 64 beats a minute.
+          </li>
+          <li>
+            <strong>Day 18:</strong> resting heart rate moves above that range, and stays there.
+            Night-time heart-rate variability and deep sleep start to fall. Breathing and
+            temperature do not change.
+          </li>
+          <li>
+            <strong>Day 24:</strong> the change has held for days, across more than one signal. The
+            person and one family member get an alert.
+          </li>
+          <li>
+            <strong>Day 25:</strong> the person shares a one-page summary with their cardiologist,
+            who decides what it means and what to do.
+          </li>
+        </ul>
+        <p>
+          No single day in that month looks alarming. The pattern does, and that is what the twin
+          is being built to catch.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "families",
     title: "How it works for a family",
     body: (
@@ -144,8 +193,13 @@ const sections: GuideSection[] = [
     body: (
       <>
         <p>
-          Only you, and the family members and doctors you choose to share with. The details are
-          in the <Link to="/privacy">privacy policy</Link>.
+          Only you, and the family members and doctors you choose to share with. We never sell
+          personal data.
+        </p>
+        <p>
+          The <Link to="/privacy">privacy policy</Link> explains what this website and the waitlist
+          collect. The wristband, app and Health Book will have their own privacy notice, and will
+          ask for your consent before collecting health data.
         </p>
       </>
     ),

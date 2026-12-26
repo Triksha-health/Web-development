@@ -1,9 +1,18 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import GuidePage, { type GuideSection } from "../components/site/GuidePage";
 import { DriftPicture, TwinPicture } from "../components/site/GuideFigures";
 import { guideFor } from "../content/guides";
 
 const guide = guideFor("/cardiac-digital-twin")!;
+
+function Paper({ doi, children }: { doi: string; children: ReactNode }) {
+  return (
+    <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
 
 const sections: GuideSection[] = [
   {
@@ -40,6 +49,13 @@ const sections: GuideSection[] = [
           a way to plan and test treatments on the model first. Most of this work is still
           research and takes place in hospitals.
         </p>
+        <p>
+          One example: researchers built 3D models from the MRI scans of people who had survived a
+          heart attack, and tested each model for dangerous heart rhythms. In that early study,
+          which looked back at past patients, the models predicted later rhythm problems better
+          than several measures doctors use today (
+          <Paper doi="10.1038/ncomms11437">Arevalo and others, 2016</Paper>).
+        </p>
         <h3>Twins built from everyday signals</h3>
         <p>
           The second kind does not model the heart’s shape at all. It models how a person’s
@@ -49,6 +65,30 @@ const sections: GuideSection[] = [
         <p>
           <strong>Triksha is building the second kind.</strong> It uses no scans, and the figure
           you see on this website is an illustration, not an image of anyone’s body.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "own-normal",
+    title: "Why your own normal matters",
+    body: (
+      <>
+        <p>
+          “Normal” covers a wide range. A study of 92,457 adults in the United States who wore a
+          heart rate tracker found that one person’s normal daily resting heart rate can differ
+          from another’s by as much as 70 beats a minute. The same person’s, over time, was much
+          steadier (<Paper doi="10.1371/journal.pone.0227709">Quer and others, 2020</Paper>).
+        </p>
+        <p>
+          So a reading can sit inside the normal range for everyone and still be unusual for you.
+          Comparing you with yourself is the only way to see that. It is why a twin starts by
+          learning your baseline.
+        </p>
+        <p>
+          The same study is a caution too. One in five people had at least one week in which their
+          resting heart rate moved by 10 beats or more. Change is common, and it does not mean
+          illness by itself.
         </p>
       </>
     ),
@@ -152,16 +192,28 @@ const sections: GuideSection[] = [
     ),
   },
   {
-    id: "questions",
-    title: "Common questions",
+    id: "reading",
+    title: "Research to read",
     body: (
       <>
-        {guide.faqs!.map((f) => (
-          <div key={f.q} className="flex flex-col gap-1">
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
-          </div>
-        ))}
+        <p>
+          These papers are by independent researchers. None of them is about Triksha, and none of
+          them tested it.
+        </p>
+        <ul>
+          <li>
+            Corral-Acero and others, <Paper doi="10.1093/eurheartj/ehaa159">The “Digital Twin” to enable the vision of precision cardiology</Paper>,
+            European Heart Journal, 2020. A review of the idea and its open problems.
+          </li>
+          <li>
+            Arevalo and others, <Paper doi="10.1038/ncomms11437">Arrhythmia risk stratification of patients after myocardial infarction using personalized heart models</Paper>,
+            Nature Communications, 2016. An early study of twins built from MRI scans.
+          </li>
+          <li>
+            Quer and others, <Paper doi="10.1371/journal.pone.0227709">Inter- and intraindividual variability in daily resting heart rate</Paper>,
+            PLoS One, 2020. How much a normal heart rate differs from person to person.
+          </li>
+        </ul>
       </>
     ),
   },

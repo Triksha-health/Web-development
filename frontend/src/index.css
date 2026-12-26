@@ -83,6 +83,10 @@
   section[id] {
     scroll-margin-top: var(--nav-h);
   }
+  /* Sections of the reading pages have no padding of their own above the heading. */
+  .page-body section[id] {
+    scroll-margin-top: calc(var(--nav-h) + 32px);
+  }
 
   /* Accessibility: a single elegant keyboard focus ring for all interactive
      elements (low specificity via :where, so components can still override).
@@ -567,10 +571,10 @@
     overflow: clip;
     background:
       radial-gradient(48% 46% at 50% 26%, rgba(38, 112, 200, 0.36), rgba(27, 107, 201, 0) 72%),
-      linear-gradient(180deg, #071630 0%, #061229 60%, #050e1e 100%);
+      linear-gradient(180deg, #071630 0%, #061229 60%, #030a17 100%);
   }
   .site-footer {
-    background: #050e1e;
+    background: #030a17;
   }
 
   /* Reading pages open on a navy band, then turn to paper. */
@@ -585,6 +589,15 @@
     margin-top: calc(-1 * clamp(28px, 3.4vw, 52px));
     border-radius: clamp(28px, 3.4vw, 52px);
     padding-block: clamp(48px, 5.4vw, 84px) clamp(96px, 9vw, 150px);
+  }
+  /* The footer's colour, showing in the two rounded corners at the bottom. */
+  .page-body::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: clamp(28px, 3.4vw, 52px);
+    background: #030a17;
   }
 
   /* The sample summary, lying on a pale blue desk. */
@@ -623,10 +636,12 @@
 }
 
 /* ── Sticky nav ─────────────────────────────────────────────── */
-/* Full width. Navy glass everywhere except at the very top of the homepage,
-   where it is clear (see .on-dark in motion.css). */
+/* Full width. Near-black glass everywhere except at the very top of the homepage,
+   where it is clear (see .on-dark in motion.css). It is this dark, and this
+   solid, for the logo: its blue lettering stands out most on near black and
+   fades when a pale page shows through the bar. */
 .site-nav {
-  background: #071630;
+  background: #030a17;
   border-bottom: 1px solid rgba(142, 189, 242, 0.14);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -641,7 +656,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(7, 22, 48, 0.93);
+    background: rgba(3, 10, 23, 0.97);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
   }
