@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import GuidePage, { type GuideSection } from "../components/site/GuidePage";
+import { DriftPicture, TwinPicture } from "../components/site/GuideFigures";
 import { guideFor } from "../content/guides";
 
 const guide = guideFor("/cardiac-digital-twin")!;
@@ -55,6 +56,7 @@ const sections: GuideSection[] = [
   {
     id: "triksha",
     title: "What Triksha’s twin is made from",
+    figure: <TwinPicture step={2} alt="A figure made of dots with a glowing heart, and small report pages gathering around it" />,
     body: (
       <>
         <ul>
@@ -81,6 +83,7 @@ const sections: GuideSection[] = [
   {
     id: "drift",
     title: "What “drift” means",
+    figure: <DriftPicture />,
     body: (
       <>
         <p>
@@ -137,8 +140,8 @@ const sections: GuideSection[] = [
           <li>It cannot replace your doctor, a clinical test or an emergency service.</li>
           <li>It cannot promise that an event will or will not happen.</li>
           <li>
-            It is only as good as the data it is given, which is why Triksha is being tested in
-            a hospital pilot before anyone pays for it.
+            It is only as good as the data it is given, which is why Triksha will be tested in a
+            hospital pilot before anyone pays for it.
           </li>
         </ul>
         <p>

@@ -11,7 +11,7 @@ const NOISE = [
 
 const DETAIL = [
   ["What changed", "Resting heart rate up, deep sleep down"],
-  ["For how long", "12 days"],
+  ["For how long", "14 days"],
   ["What to do", "Check in with your doctor"],
 ];
 
@@ -69,7 +69,7 @@ export default function Statement() {
               One alert, with the reason
             </p>
             <p className="font-display text-[clamp(23px,1.9vw,28px)] font-medium leading-[1.1] tracking-[-0.025em]">
-              Your resting heart rate has been rising for 12 days.
+              Your resting heart rate has been rising for 14 days.
             </p>
             <dl className="flex flex-col border-t border-[#DDD8CF]">
               {DETAIL.map(([k, v]) => (

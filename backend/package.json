@@ -10,12 +10,15 @@
     "express-rate-limit": "^8.5.2",
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.16.0",
+    "mongoose": "^9.13.6",
     "nodemailer": "^10.6.7"
   },
   "scripts": {
-    "test": "echo \"Skipping tests in CI\"",
+    "test": "node --test",
     "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.19"
   },
   "keywords": [],
   "author": "",
