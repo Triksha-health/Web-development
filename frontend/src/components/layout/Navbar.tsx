@@ -71,13 +71,15 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
       >
         <Link to="/" aria-label="Triksha home" className="flex flex-none items-center">
           {/* The full logo, name then symbol, exactly as supplied. Only the symbol
-              is recoloured (black to cream) so it shows on the navy bar. */}
+              is recoloured (black to cream) so it shows on the dark bar. The logo
+              itself is never altered to make it clearer: the bar behind it is kept
+              near black (see .site-nav) and the logo is shown large. */}
           <img
             src="/img/logo-triksha-on-dark.webp"
             alt="Triksha"
             width={472}
             height={219}
-            className="h-[46px] w-auto"
+            className="h-[50px] w-auto lg:h-[60px]"
           />
         </Link>
 

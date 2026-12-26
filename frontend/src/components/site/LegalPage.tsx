@@ -10,12 +10,15 @@ interface LegalPageProps {
   kicker: string;
   title: string;
   intro: string;
+  /** The date this version took effect, as shown to the reader. */
   updated: string;
+  /** The few things most people come to this page to find out. */
+  inShort: string[];
   sections: LegalSection[];
 }
 
 /** Shared layout for the Privacy policy and Terms of use pages. */
-export default function LegalPage({ kicker, title, intro, updated, sections }: LegalPageProps) {
+export default function LegalPage({ kicker, title, intro, updated, inShort, sections }: LegalPageProps) {
   return (
     <>
     <header className="page-head">
@@ -30,14 +33,14 @@ export default function LegalPage({ kicker, title, intro, updated, sections }: L
     <div className="page-body theme-light">
     <div className="site-wrap">
 
-      <div
-        role="note"
-        className="rounded-[22px] border border-status-dot/50 bg-canvas-paper px-5 py-4 text-[15px] text-body"
-      >
-        <strong className="font-semibold text-status-wip">Draft, pending legal review.</strong>{" "}
-        This page is placeholder text while Triksha is in development. It will be replaced by
-        a version reviewed by legal counsel before launch.
-      </div>
+      <aside aria-label="In short" className="panel px-[clamp(24px,3.4vw,52px)] py-[clamp(28px,3vw,44px)]">
+        <p className="mb-5 font-display text-[clamp(25px,2.2vw,32px)] font-medium tracking-[-0.03em] text-ink-900">In short</p>
+        <ul className="grid gap-x-14 gap-y-4 text-[17px] leading-[1.55] text-body lg:grid-cols-2">
+          {inShort.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </aside>
 
       <div className="mt-16 grid gap-12 lg:mt-20 lg:grid-cols-[260px_1fr] lg:gap-24">
         <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">
@@ -59,7 +62,7 @@ export default function LegalPage({ kicker, title, intro, updated, sections }: L
               <h2 className="mb-4 font-display text-[clamp(26px,2.4vw,36px)] font-medium leading-[1.1] tracking-[-0.03em]">
                 {s.title}
               </h2>
-              <div className="flex flex-col gap-3 text-[17px] text-body [&_a]:text-accent-600 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:font-semibold [&_strong]:text-ink-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+              <div className="flex flex-col gap-3 text-[17px] leading-[1.6] text-body [&_a]:text-accent-600 [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-3 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-medium [&_h3]:text-ink-900 [&_strong]:font-semibold [&_strong]:text-ink-900 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
                 {s.body}
               </div>
             </section>

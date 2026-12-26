@@ -18,7 +18,7 @@ function Footer() {
               width={472}
               height={219}
               loading="lazy"
-              className="h-[60px] w-auto self-start"
+              className="h-[84px] w-auto self-start lg:h-[100px]"
             />
             <p className="max-w-[11em] font-display text-[clamp(26px,2.5vw,36px)] font-medium leading-[1.08] tracking-[-0.032em] text-cream">
               Predict cardiac risk, before symptoms.

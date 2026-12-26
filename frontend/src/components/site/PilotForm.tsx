@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { API_BASE, isPlainEmail, wasSaved } from "../../lib/api";
 import { track } from "../../lib/analytics";
 
@@ -145,6 +146,13 @@ export default function PilotForm() {
           Or email us directly
         </a>
       </div>
+      <p className="text-[14px] text-navy-200">
+        We use these details only to reply to you. Please do not include patient details. See our{" "}
+        <Link to="/privacy" className="font-semibold text-cream underline underline-offset-4">
+          privacy policy
+        </Link>
+        .
+      </p>
       <p id="pf-status" role="status" aria-live="polite" className="min-h-[1.5em] text-[15px] font-semibold text-[#ffb4a8]">
         {status.kind === "err" ? status.msg : ""}
       </p>

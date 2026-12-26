@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { GUIDES, type Guide } from "../../content/guides";
+import type { FaqItem } from "../../content/site";
 import { usePageMeta } from "../../seo";
 
 export interface GuideSection {
@@ -22,9 +23,27 @@ interface GuidePageProps {
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+function Questions({ items }: { items: FaqItem[] }) {
+  return (
+    <>
+      {items.map((f) => (
+        <div key={f.q} className="flex flex-col gap-1">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Shared layout for the longer reading pages listed in src/content/guides.ts. */
-export default function GuidePage({ guide, kicker, intro, inShort, sections }: GuidePageProps) {
+export default function GuidePage({ guide, kicker, intro, inShort, sections: written }: GuidePageProps) {
   usePageMeta(guide.path);
+  // The questions live with the guide's title (src/content/guides.ts), because
+  // search engines are given the same ones. They always close the page.
+  const sections: GuideSection[] = guide.faqs
+    ? [...written, { id: "questions", title: "Common questions", body: <Questions items={guide.faqs} /> }]
+    : written;
   const others = GUIDES.filter((g) => g.path !== guide.path);
 
   return (
@@ -84,7 +103,7 @@ export default function GuidePage({ guide, kicker, intro, inShort, sections }: G
           {/* Text keeps a comfortable line length; pictures use the whole column. */}
           <article className="flex min-w-0 flex-col gap-14 [&>div]:max-w-[720px]">
             {sections.map((s) => (
-              <section key={s.id} id={s.id} className="scroll-mt-24">
+              <section key={s.id} id={s.id}>
                 <h2 className="mb-4 font-display text-[clamp(26px,2.4vw,36px)] font-medium leading-[1.1] tracking-[-0.03em]">
                   {s.title}
                 </h2>

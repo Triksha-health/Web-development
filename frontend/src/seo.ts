@@ -25,12 +25,12 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/privacy": {
     title: "Privacy policy | Triksha",
     description:
-      "How Triksha collects, uses and protects personal data, and how website visits are counted without cookies.",
+      "What the Triksha website and waitlist collect, why, how long it is kept, who handles it, and how to have your data corrected or deleted. No tracking cookies.",
   },
   "/terms": {
     title: "Terms of use | Triksha",
     description:
-      "The terms that apply to using the Triksha website and joining the waitlist.",
+      "The terms for using the Triksha website and joining the waitlist: what is an example, what the waitlist means, and why nothing here is medical advice.",
   },
 };
 
