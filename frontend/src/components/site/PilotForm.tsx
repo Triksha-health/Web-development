@@ -7,7 +7,7 @@ type Status = { kind: "idle" } | { kind: "ok" } | { kind: "err"; msg: string };
 
 const fieldClass =
   "field-dark";
-const labelClass = "text-sm font-semibold text-cream";
+const labelClass = "text-label font-semibold text-cream";
 
 const CONTACT_EMAIL = "yashwanth@trikshahealth.com";
 
@@ -69,7 +69,7 @@ export default function PilotForm() {
   if (status.kind === "ok") {
     return (
       <div role="status" className="flex w-full max-w-[600px] flex-col gap-2 border-t border-navy-500 pt-6">
-        <p className="font-display text-xl font-medium text-cream">Thank you. Your message is with us.</p>
+        <p className="font-display text-minor text-cream">Thank you. Your message is with us.</p>
         <p className="text-navy-100">We will reply to the email address you gave, usually within a few working days.</p>
       </div>
     );
@@ -142,18 +142,18 @@ export default function PilotForm() {
         <button type="submit" disabled={loading} className="cta cta-cream disabled:cursor-wait disabled:opacity-70">
           {loading ? "Sending…" : "Talk to us about the pilot"}
         </button>
-        <a href={`mailto:${CONTACT_EMAIL}?subject=Clinical%20pilot`} className="text-sm text-navy-100 underline underline-offset-4 hover:text-cream">
+        <a href={`mailto:${CONTACT_EMAIL}?subject=Clinical%20pilot`} className="text-note text-navy-100 underline underline-offset-4 hover:text-cream">
           Or email us directly
         </a>
       </div>
-      <p className="text-[14px] text-navy-200">
+      <p className="text-note text-navy-200">
         We use these details only to reply to you. Please do not include patient details. See our{" "}
         <Link to="/privacy" className="font-semibold text-cream underline underline-offset-4">
           privacy policy
         </Link>
         .
       </p>
-      <p id="pf-status" role="status" aria-live="polite" className="min-h-[1.5em] text-[15px] font-semibold text-[#ffb4a8]">
+      <p id="pf-status" role="status" aria-live="polite" className="min-h-[1.5em] text-label font-semibold text-[#ffb4a8]">
         {status.kind === "err" ? status.msg : ""}
       </p>
     </form>

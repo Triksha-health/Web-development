@@ -84,7 +84,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
         </Link>
 
         {/* Desktop links (1024px and up; below that they wrap, so the menu takes over) */}
-        <div className="hidden items-center gap-x-8 text-[15px] font-medium lg:flex">
+        <div className="hidden items-center gap-x-8 font-display text-nav lg:flex">
           {LINKS.map((l) => (
             <Link
               key={l.id}
@@ -95,7 +95,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
               {l.label}
             </Link>
           ))}
-          <Link to="/#waitlist" className="cta cta-blue ml-1 !px-5 !py-2.5 !text-[15px]">
+          <Link to="/#waitlist" className="cta cta-blue ml-1 !px-5 !py-2.5">
             Join the waitlist
           </Link>
         </div>
@@ -104,7 +104,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
         <div className="flex items-center gap-2 lg:hidden">
           <Link
             to="/#waitlist"
-            className={`cta cta-blue whitespace-nowrap !px-3.5 !py-2.5 !text-[14px] min-[400px]:!px-4 ${
+            className={`cta cta-blue whitespace-nowrap !px-3.5 !py-2.5 min-[400px]:!px-4 ${
               // The open menu has its own waitlist button; don't show two.
               open ? "!hidden" : "hidden min-[350px]:inline-flex"
             }`}
@@ -150,7 +150,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
             <Link
               key={l.id}
               to={`/#${l.id}`}
-              className="border-b border-line py-[18px] font-display text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink-900 no-underline active:text-accent-600"
+              className="border-b border-line py-[18px] font-display text-minor text-ink-900 no-underline active:text-accent-600"
             >
               {l.label}
             </Link>

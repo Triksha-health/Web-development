@@ -74,7 +74,7 @@ const sections: GuideSection[] = [
   {
     id: "simulates",
     title: "Step 3. The twin warns you, with the evidence",
-    figure: <TwinPicture step={3} alt="A figure made of dots, with a second, fainter figure beside it showing a possible future" />,
+    figure: <TwinPicture picture="twin-step-3" alt="A figure made of dots, with a second, fainter figure beside it showing a possible future" />,
     body: (
       <>
         <p>

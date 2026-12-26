@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  const fieldLabel = "a-kicker !text-[color:var(--a-soft)]";
+  const fieldLabel = "a-label !text-[color:var(--a-soft)]";
 
   return (
     <div className="admin-stage flex flex-col">
@@ -60,25 +60,25 @@ export default function AdminLoginPage() {
       <main className="site-wrap grid flex-1 items-center gap-x-16 gap-y-10 pb-16 pt-6 lg:grid-cols-[1.1fr_minmax(0,460px)]">
         {/* Same voice as the homepage headline: mono label, two-line heading, quiet status line */}
         <div className="flex flex-col gap-6">
-          <p className="a-kicker flex items-center gap-3">
+          <p className="a-label flex items-center gap-3">
             <span aria-hidden="true" className="inline-block h-px w-7 flex-none bg-[color:var(--a-sky)]" />
             Team only
           </p>
-          <h1 className="font-display text-[clamp(40px,5.4vw,80px)] font-medium leading-[1] tracking-[-0.03em] text-[color:var(--a-text)]">
+          <h1 className="font-display text-hero lg:text-[clamp(48px,5vw,72px)] text-[color:var(--a-text)]">
             <span className="block">Triksha</span>
             <span className="block text-[color:var(--a-sky)]">team dashboard.</span>
           </h1>
-          <p className="max-w-[30em] text-[clamp(17px,1.4vw,20px)] leading-relaxed text-[color:var(--a-soft)]">
+          <p className="max-w-[30em] text-copy text-[color:var(--a-soft)]">
             Website visitors, waitlist sign-ups and messages from the pilot contact form, in one place.
           </p>
-          <p className="flex items-center gap-2 text-sm text-[color:var(--a-mute)]">
+          <p className="flex items-center gap-2 text-[15px] text-[color:var(--a-mute)]">
             <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-[color:var(--a-teal)]" />
             Private page. It is not linked from the website.
           </p>
         </div>
 
         <form onSubmit={onSubmit} className="glass-panel flex w-full flex-col gap-3 p-7 sm:p-9">
-          <h2 className="a-title pb-4 text-[30px]">Sign in</h2>
+          <h2 className="a-title pb-4 text-subheading">Sign in</h2>
 
           <label htmlFor="admin-email" className={fieldLabel}>
             Email address
@@ -103,7 +103,7 @@ export default function AdminLoginPage() {
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               aria-pressed={showPassword}
-              className="a-kicker rounded underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--a-sky)]"
+              className="a-label rounded underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--a-sky)]"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
             {loading ? "Signing in…" : "Sign in"}
           </button>
 
-          <p id="admin-status" role="status" aria-live="polite" className="min-h-[1.5em] pt-1 text-[15px] font-semibold text-[#FFB4A8]">
+          <p id="admin-status" role="status" aria-live="polite" className="min-h-[1.5em] pt-1 text-[16px] font-semibold text-[#FFB4A8]">
             {error ||
               (loading ? (
                 <span className="font-normal text-[color:var(--a-mute)]">This can take up to half a minute if the server was resting.</span>

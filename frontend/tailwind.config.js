@@ -117,14 +117,26 @@ export default {
       },
 
       fontFamily: {
-        sans: ['Libre Franklin Variable', 'Libre Franklin', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        display: ['Inter Tight Variable', 'Inter Tight', 'Libre Franklin Variable', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+        // Headings, navigation, buttons
+        display: ['Anek Latin', 'Anek Fallback', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        // Everything people read: paragraphs, forms, health numbers, captions
+        sans: ['Atkinson Hyperlegible Next', 'Atkinson Fallback', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       fontSize: {
-        hero:     ['clamp(2.75rem, 5.9vw, 5.5rem)', { lineHeight: '0.98', letterSpacing: '-0.042em', fontWeight: '500' }],
-        display:  ['clamp(2rem, calc(1.375rem + 2.2vw), 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.01em', fontWeight: '500' }],
-        eyebrow:  ['0.8125rem',                    { lineHeight: '1.4',  letterSpacing: '0.22em',   fontWeight: '400' }],
+        // One scale for the whole site. The largest value is the size on a
+        // 1440px screen; clamp() brings it down smoothly to phones.
+        // Anek Latin
+        hero:       ['clamp(38px, calc(24px + 4.2vw), 64px)',     { lineHeight: '1.1',  letterSpacing: '-0.02em',  fontWeight: '500' }], // on desktop Hero.tsx raises it, up to 72px at 1440
+        section:    ['clamp(32px, calc(24px + 1.95vw), 52px)',    { lineHeight: '1.15', letterSpacing: '-0.015em',  fontWeight: '500' }],
+        subheading: ['clamp(23px, calc(20px + 0.56vw), 28px)',    { lineHeight: '1.3',  letterSpacing: '-0.01em',  fontWeight: '520' }],
+        minor:      ['clamp(20px, calc(18.4px + 0.25vw), 22px)',  { lineHeight: '1.35', letterSpacing: '-0.005em', fontWeight: '540' }], // names, questions, card titles
+        nav:        ['15px',                                      { lineHeight: '1.5',  fontWeight: '500' }],
+        button:     ['16px',                                      { lineHeight: '1.5',  fontWeight: '600' }],
+        // Atkinson Hyperlegible Next
+        reading:    ['clamp(19px, calc(16px + 0.42vw), 22px)',    { lineHeight: '1.3',  fontWeight: '600' }], // health numbers
+        copy:       ['18px',                                      { lineHeight: '1.6' }],
+        label:      ['16px',                                      { lineHeight: '1.55' }],
+        note:       ['15px',                                      { lineHeight: '1.5' }], // captions, disclaimers
       },
       letterSpacing: {
         tightest: '-0.04em',

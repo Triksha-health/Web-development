@@ -118,10 +118,10 @@ export default function Families() {
                     onAnimationEnd={() => setActive((a) => (a + 1) % ROWS.length)}
                   />
                 </span>
-                <h3 className="font-display text-[clamp(23px,2.1vw,30px)] font-medium leading-[1.12] tracking-[-0.025em] text-ink-900 [text-wrap:balance]">
+                <h3 className="font-display text-subheading text-ink-900 [text-wrap:balance]">
                   {r.title}
                 </h3>
-                <p className="text-[17px] leading-[1.55] text-body">{r.body}</p>
+                <p className="text-copy text-body">{r.body}</p>
               </li>
             ))}
           </ol>

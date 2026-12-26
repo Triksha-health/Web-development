@@ -27,7 +27,7 @@ export default function StatusSection() {
         <figure className="flex flex-col gap-4" data-reveal>
           {/* The real photo first; where the browser can, the two boards in 3D. */}
           <SensorStage />
-          <figcaption className="text-sm text-muted">
+          <figcaption className="text-note text-muted">
             Sensor v1, its two boards. Designed, fabricated and assembled in-house.
           </figcaption>
         </figure>
@@ -44,8 +44,8 @@ export default function StatusSection() {
             >
               <span aria-hidden="true" className={`track-line ${s.line}`} />
               <span aria-hidden="true" className={`track-dot ${s.line}`} />
-              <span className={`text-[15px] font-semibold ${s.tone}`}>{s.state}</span>
-              <span className="font-display text-[clamp(20px,1.55vw,23px)] font-medium leading-[1.2] tracking-[-0.02em] [text-wrap:balance]">
+              <span className={`text-label font-semibold ${s.tone}`}>{s.state}</span>
+              <span className="font-display text-minor [text-wrap:balance]">
                 {s.item}
               </span>
             </li>

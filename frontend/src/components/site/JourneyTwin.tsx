@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
-// Same 3D scene as the hero, in its own chunk (shared with the hero's).
-const DigitalTwinScene = lazy(() => import("../three/DigitalTwinScene"));
+// The dotted figure, in its own chunk. The hero has a different, realistic one.
+const JourneyTwinScene = lazy(() => import("../three/JourneyTwinScene"));
 
 export type TwinFocus = "body" | "wrist" | "records" | "future";
 
@@ -69,7 +69,7 @@ export default function JourneyTwin({ focus, poster }: JourneyTwinProps) {
       {load && (
         <div className="journey-live">
           <Suspense fallback={null}>
-            <DigitalTwinScene
+            <JourneyTwinScene
               variant="dark"
               showRings={false}
               journey

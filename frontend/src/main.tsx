@@ -2,8 +2,6 @@
 // starts only after the browser has painted the prerendered HTML, so the page
 // is visible before any of the app's JavaScript runs.
 import "./fonts.css";
-import "@fontsource-variable/libre-franklin";
-import "@fontsource-variable/jetbrains-mono";
 import "./index.css";
 import "./motion.css";
 

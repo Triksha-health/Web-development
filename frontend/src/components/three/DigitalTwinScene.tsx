@@ -1,16 +1,18 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { heartPoints } from "./heartPoints";
+import { getTwinBody, scatterOnBody } from "./twinBody";
 
 /**
- * TRIKSHA DIGITAL TWIN — anatomical particle human.
+ * TRIKSHA DIGITAL TWIN: a human figure drawn in light.
  *
- * The body is an SDF-blended figure surface-sampled into ~24k particles drawn
- * as THREE.Points with a custom shader (normal-based lighting, rim glow, 72 BPM
- * heart glow, and an upward scan sweep). When the scene first appears the
- * figure is created dot by dot, from the feet up, out of a loose cloud; and a
- * faint ripple travels out from the heart with every beat. The figure is wrapped in tilted,
- * slowly-precessing perspective rings, a soft platform glow, and sparse ambient
- * drift. Imperative three.js; mounts into a ref; cleans up on unmount.
+ * A real, anatomically modelled body (see twinBody.ts) is drawn in two layers:
+ * a clear, glass-like skin with bright edges and fine level lines, as in a body
+ * scan, which hides whatever is behind it, and tens of thousands of fine dots lying on that skin. Both share the same
+ * lighting, 72 BPM heart glow, slow breathing and upward scan. When the scene
+ * first appears the figure is created dot by dot, from the feet up, out of a
+ * loose cloud; and a faint ripple travels out from the heart with every beat.
+ * Imperative three.js; mounts into a ref; cleans up on unmount.
  *
  * Performance/a11y: rAF-driven, pixel-ratio capped, paused offscreen via
  * IntersectionObserver, motion frozen under prefers-reduced-motion, and
@@ -33,7 +35,8 @@ interface Props {
   /** Called once, after the first frame has been drawn. */
   onReady?: () => void;
   /**
-   * Story mode, used by the How it works stage. Off by default (the hero).
+   * Story mode, used to make the still picture on the digital twin guide.
+   * Off in the hero. (The How it works steps have their own JourneyTwinScene.)
    * When on, `focus` moves the camera: "wrist" flies in to the wrist and makes
    * it glow; "records" shows small report pages drifting into the figure;
    * "future" pulls back and shows a second, fainter twin whose heart has drifted.
@@ -43,8 +46,9 @@ interface Props {
 }
 
 const SETTINGS = {
-  rotationSpeed: 0.14, // ~45s per revolution
-  particleSize: 1,
+  // The figure turns gently from side to side, so its face and chest stay in view.
+  swaySpeed: 0.2, // ~30s there and back
+  swayAngle: 0.42, // radians to each side
   heartbeat: true,
   twinTone: "#2f4fa8",
 };
@@ -95,255 +99,270 @@ export default function DigitalTwinScene({
     camera.lookAt(0, 1.05, 0);
 
     const FIGURE_Y = 1.1; // world height of the figure's mid-line (ring centre)
-    const HEART = new THREE.Vector3(0.035, 1.255, 0.075);
-    const WRIST = new THREE.Vector3(0.287, 0.9, 0.054); // where a wristband sits
+    const HEART = new THREE.Vector3(0.022, 1.275, 0.05); // inside the chest, a little to its left
+    const HEART_SIZE = 0.084; // about 16 cm from apex to arch, as in an adult
+    const WRIST = new THREE.Vector3(0.273, 0.93, 0.095); // where a wristband sits
+    const FOREARM = new THREE.Vector3(0.163, -0.91, 0.379).normalize(); // runs from elbow to hand
 
-    /* ── Anatomy: tapered capsules, z-flattened, smooth-blended ── */
-    interface Prim {
-      a: THREE.Vector3;
-      b: THREE.Vector3;
-      r1: number;
-      r2: number;
-      zs: number;
-    }
-    function prim(a: number[], b: number[], r1: number, r2: number, zs?: number): Prim {
-      return {
-        a: new THREE.Vector3(a[0], a[1], a[2]),
-        b: new THREE.Vector3(b[0], b[1], b[2]),
-        r1,
-        r2,
-        zs: zs || 1,
-      };
-    }
-    // A standing adult, about 1.76 units tall and seven and a half heads high.
-    // Each line is one rounded, tapering volume; neighbours melt into each other.
-    const prims: Prim[] = [
-      // head and neck
-      prim([0, 1.652, -0.012], [0, 1.688, -0.014], 0.08, 0.074, 0.9), // cranium, deeper than it is wide
-      prim([0, 1.585, 0.02], [0, 1.635, 0.018], 0.05, 0.066, 1.08), // face
-      prim([0, 1.553, 0.03], [0, 1.57, 0.028], 0.036, 0.042, 1.1), // jaw and chin
-      prim([0, 1.455, 0.0], [0, 1.552, 0.008], 0.047, 0.042, 1.0), // neck
-      // shoulders and torso
-      prim([0, 1.505, -0.02], [-0.135, 1.44, -0.012], 0.034, 0.04, 1.2), // trapezius
-      prim([0, 1.505, -0.02], [0.135, 1.44, -0.012], 0.034, 0.04, 1.2),
-      prim([0, 1.21, 0.0], [0, 1.375, 0.006], 0.116, 0.142, 1.5), // ribcage
-      prim([-0.052, 1.318, 0.046], [-0.092, 1.322, 0.04], 0.06, 0.058, 1.3), // chest
-      prim([0.052, 1.318, 0.046], [0.092, 1.322, 0.04], 0.06, 0.058, 1.3),
-      prim([-0.128, 1.3, -0.03], [-0.104, 1.13, -0.018], 0.05, 0.036, 1.3), // back, tapering to the waist
-      prim([0.128, 1.3, -0.03], [0.104, 1.13, -0.018], 0.05, 0.036, 1.3),
-      prim([0, 1.02, 0.004], [0, 1.2, 0.004], 0.1, 0.112, 1.45), // abdomen and waist
-      prim([-0.068, 0.96, 0], [0.068, 0.96, 0], 0.094, 0.094, 1.3), // pelvis
-      prim([-0.058, 0.94, -0.05], [-0.054, 0.978, -0.044], 0.07, 0.068, 1.0), // seat
-      prim([0.058, 0.94, -0.05], [0.054, 0.978, -0.044], 0.07, 0.068, 1.0),
-    ];
-    [1, -1].forEach(function (s) {
-      // arm
-      prims.push(prim([0.192 * s, 1.404, 0.0], [0.204 * s, 1.36, 0.0], 0.057, 0.052, 1.05)); // shoulder
-      prims.push(prim([0.212 * s, 1.385, 0.0], [0.248 * s, 1.13, 0.016], 0.049, 0.039, 1.0)); // upper arm
-      prims.push(prim([0.222 * s, 1.31, 0.02], [0.238 * s, 1.2, 0.024], 0.041, 0.039, 1.0)); // biceps
-      prims.push(prim([0.248 * s, 1.13, 0.016], [0.266 * s, 1.04, 0.03], 0.04, 0.041, 1.0)); // elbow into forearm
-      prims.push(prim([0.266 * s, 1.04, 0.03], [0.288 * s, 0.885, 0.055], 0.041, 0.026, 1.0)); // forearm
-      prims.push(prim([0.291 * s, 0.866, 0.058], [0.299 * s, 0.795, 0.067], 0.033, 0.03, 1.7)); // palm, flat
-      prims.push(prim([0.299 * s, 0.795, 0.067], [0.303 * s, 0.728, 0.074], 0.027, 0.016, 1.8)); // fingers
-      prims.push(prim([0.284 * s, 0.852, 0.076], [0.268 * s, 0.795, 0.096], 0.014, 0.01, 1.0)); // thumb
-      // leg
-      prims.push(prim([0.085 * s, 0.95, 0.0], [0.098 * s, 0.53, 0.01], 0.077, 0.052, 1.0)); // thigh
-      prims.push(prim([0.09 * s, 0.86, 0.026], [0.096 * s, 0.66, 0.03], 0.057, 0.05, 1.0)); // front of thigh
-      prims.push(prim([0.099 * s, 0.515, 0.014], [0.1 * s, 0.475, 0.012], 0.05, 0.047, 1.0)); // knee
-      prims.push(prim([0.1 * s, 0.47, 0.006], [0.104 * s, 0.12, -0.008], 0.044, 0.027, 1.0)); // shin
-      prims.push(prim([0.102 * s, 0.43, -0.026], [0.104 * s, 0.27, -0.022], 0.05, 0.035, 1.0)); // calf
-      prims.push(prim([0.104 * s, 0.12, -0.008], [0.105 * s, 0.07, -0.004], 0.028, 0.03, 1.0)); // ankle
-      prims.push(prim([0.105 * s, 0.047, -0.03], [0.105 * s, 0.043, -0.026], 0.034, 0.034, 1.0)); // heel
-      prims.push(prim([0.105 * s, 0.042, 0.0], [0.108 * s, 0.032, 0.15], 0.036, 0.025, 1.0)); // foot
-    });
+    /* ── The body: a real human surface, and the dots that lie on it ── */
+    const body = getTwinBody();
+    const skinGeo = new THREE.BufferGeometry();
+    skinGeo.setAttribute("position", new THREE.BufferAttribute(body.positions, 3));
+    skinGeo.setAttribute("normal", new THREE.BufferAttribute(body.normals, 3));
+    skinGeo.setAttribute("aOpen", new THREE.BufferAttribute(body.open, 1));
+    skinGeo.setIndex(new THREE.BufferAttribute(body.index, 1));
 
-    const _q = new THREE.Vector3();
-    const _pa = new THREE.Vector3();
-    const _ba = new THREE.Vector3();
-    function primSdf(p: THREE.Vector3, pr: Prim) {
-      const zm = (pr.a.z + pr.b.z) * 0.5;
-      _q.set(p.x, p.y, zm + (p.z - zm) * pr.zs);
-      _pa.subVectors(_q, pr.a);
-      _ba.subVectors(pr.b, pr.a);
-      const h = THREE.MathUtils.clamp(_pa.dot(_ba) / _ba.lengthSq(), 0, 1);
-      _pa.addScaledVector(_ba, -h);
-      return _pa.length() - (pr.r1 + (pr.r2 - pr.r1) * h);
+    // Finer detail where people look first: more, smaller dots on face and hands.
+    const isFace = (y: number) => y > 1.52;
+    const isHand = (x: number, y: number) => Math.abs(x) > 0.215 && y < 0.93;
+    // ...and fewer from the thighs up to the shoulders, which catch the most light: there the
+    // level lines carry the form, and a full set of dots on top would look grainy.
+    const calm = (y: number) => 1 - 0.62 * THREE.MathUtils.smoothstep(y, 0.6, 0.9) * (1 - THREE.MathUtils.smoothstep(y, 1.44, 1.52));
+    const COUNT = compact ? 23000 : 49000;
+    const dots = scatterOnBody(body, COUNT, (x, y) => (isFace(y) ? 2.4 : isHand(x, y) ? 1.9 : calm(y)));
+    const sizes = new Float32Array(COUNT);
+    const phases = new Float32Array(COUNT);
+    const shades = new Float32Array(COUNT);
+    const seeds = new Float32Array(COUNT * 3); // where each dot starts before the figure forms
+    for (let i = 0; i < COUNT; i++) {
+      const x = dots.positions[i * 3];
+      const y = dots.positions[i * 3 + 1];
+      const fine = isFace(y) || isHand(x, y) ? 0.72 : 1;
+      sizes[i] = (0.62 + Math.random() * 0.5) * fine * (Math.random() < 0.025 ? 1.7 : 1);
+      phases[i] = Math.random() * 6.283;
+      shades[i] = Math.random();
+      // a loose cloud around the figure: wide to the sides, a little below
+      seeds[i * 3] = (Math.random() - 0.5) * 1.5;
+      seeds[i * 3 + 1] = -0.15 + (Math.random() - 0.5) * 0.7;
+      seeds[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
     }
-    function smin(a: number, b: number, k: number) {
-      const h = Math.max(k - Math.abs(a - b), 0) / k;
-      return Math.min(a, b) - h * h * k * 0.25;
-    }
-    function bodySdf(p: THREE.Vector3) {
-      let d = 1e9;
-      for (let i = 0; i < prims.length; i++) d = smin(d, primSdf(p, prims[i]), 0.05);
-      return d;
-    }
-    /* ── Sample particles on the blended surface ── */
-    const positions: number[] = [];
-    const sizes: number[] = [];
-    const phases: number[] = [];
-    const shades: number[] = [];
-    const hearts: number[] = [];
-    const wrists: number[] = [];
-    const seeds: number[] = []; // where each dot starts before the figure forms
-    const dists: number[] = []; // distance from the heart, for the beat ripple
-    const normals: number[] = [];
-    (function sample() {
-      const weights = prims.map(function (pr) {
-        const len = pr.a.distanceTo(pr.b);
-        const rm = (pr.r1 + pr.r2) * 0.5;
-        return 6.283 * rm * len + 6.283 * (pr.r1 * pr.r1 + pr.r2 * pr.r2);
-      });
-      const totalW = weights.reduce((a, b) => a + b, 0);
-      const ATTEMPTS = compact ? 64000 : 96000;
-      const MAXPTS = compact ? 14000 : 34000; // lighter on small screens
-      const pos = new THREE.Vector3();
-      const dir = new THREE.Vector3();
-      const nrm = new THREE.Vector3();
-      for (let i = 0; i < ATTEMPTS && positions.length / 3 < MAXPTS; i++) {
-        let w = Math.random() * totalW;
-        let pi = 0;
-        while (w > weights[pi]) {
-          w -= weights[pi];
-          pi++;
-        }
-        const pr = prims[pi];
-        const t = THREE.MathUtils.clamp(-0.14 + Math.random() * 1.28, 0, 1);
-        const rr = pr.r1 + (pr.r2 - pr.r1) * t;
-        pos.lerpVectors(pr.a, pr.b, t);
-        dir.randomDirection();
-        pos.addScaledVector(dir, rr);
-        const zm = (pr.a.z + pr.b.z) * 0.5;
-        pos.z = zm + (pos.z - zm) / pr.zs;
-        if (bodySdf(pos) < -0.02) continue;
-        // The direction this dot was pushed out from its limb is a good stand-in
-        // for the surface normal, and far cheaper than measuring it (which made
-        // the page pause while the figure was built).
-        nrm.set(dir.x, dir.y, dir.z * pr.zs).normalize();
-        normals.push(nrm.x, nrm.y, nrm.z);
-        // (a small scatter only, so hands, jaw and calves keep their outline)
-        pos.x += (Math.random() - 0.5) * 0.008;
-        pos.y += (Math.random() - 0.5) * 0.008;
-        pos.z += (Math.random() - 0.5) * 0.008;
-        positions.push(pos.x, pos.y, pos.z);
-        const big = Math.random() < 0.06;
-        sizes.push((0.8 + Math.random() * 1.3) * (big ? 1.9 : 1));
-        phases.push(Math.random() * 6.283);
-        shades.push(Math.random());
-        const hd = pos.distanceTo(HEART);
-        dists.push(hd);
-        // a loose cloud around the figure: wide to the sides, a little below
-        seeds.push((Math.random() - 0.5) * 1.5, -0.15 + (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 1.2);
-        const hw = THREE.MathUtils.clamp(1 - hd / 0.26, 0, 1);
-        hearts.push(hw * hw);
-        wrists.push(THREE.MathUtils.clamp(1 - pos.distanceTo(WRIST) / 0.075, 0, 1));
+
+    /* ── Shaders ── */
+    // Shared by the skin and the dots, so the two layers always agree.
+    const COMMON_VERT = /* glsl */ `
+      uniform float uForm, uBreath, uWaveR, uWrist, uTime, uChest;
+      uniform vec3 uHeartPos, uWristPos, uForearm;
+      varying vec3 vN, vView;
+      varying float vOpen, vY, vHeart, vRipple, vBand, vWindow;
+      // Breathing: the ribcage rises and widens by a few millimetres.
+      vec3 breathe(vec3 p, vec3 n) {
+        float w = exp(-pow((p.y - 1.29) / 0.12, 2.0)) * smoothstep(0.2, 0.13, abs(p.x));
+        return p + (n * 0.0055 + vec3(0.0, 0.002, 0.0)) * w * uBreath;
       }
-    })();
-    const COUNT = positions.length / 3;
-
-    /* ── Shimmering point shader (with depth cueing + scan sweep) ── */
-    const pointVert = [
-      "attribute float aSize; attribute float aPhase; attribute float aHeart; attribute float aWrist; attribute float aDist; attribute vec3 aSeed; attribute vec3 aColor; attribute vec3 aNormal;",
-      "uniform float uTime, uPulse, uSize, uScale, uFlat, uWrist, uForm, uWaveR;",
-      "varying vec3 vColor; varying float vAlpha; varying float vHeart; varying float vLight; varying float vRim; varying float vY; varying float vWrist; varying float vRipple;",
-      "void main(){",
-      "  vWrist = aWrist * uWrist * (0.62 + 0.38 * sin(uTime * 4.2 - position.y * 40.0));",
-      "  float tw = 0.80 + 0.34 * sin(uTime * 1.7 + aPhase);",
-      "  vColor = aColor; vHeart = aHeart; vY = position.y;",
-      "  vec3 vn = normalize(normalMatrix * aNormal);",
-      "  float keyL  = clamp(dot(vn, normalize(vec3(0.45, 0.55, 0.80))), 0.0, 1.0);",
-      "  float fillL = clamp(dot(vn, normalize(vec3(-0.55, 0.10, 0.35))), 0.0, 1.0);",
-      "  float lambert = 0.42 + 0.52 * keyL + 0.18 * fillL;",
-      "  vLight = mix(lambert, 1.0, uFlat);",
-      "  vRim = pow(1.0 - abs(vn.z), 1.9) * (1.0 - uFlat);",
-      "  float facing = mix(smoothstep(-0.9, 0.35, vn.z), 1.0, uFlat);",
-      // creation: each dot arrives from the cloud, lowest ones first
-      "  float fp = clamp(uForm * 1.55 - position.y * 0.3, 0.0, 1.0);",
-      "  float fe = 1.0 - pow(1.0 - fp, 3.0);",
-      "  vec3 pos = mix(position + aSeed, position, fe);",
-      "  vAlpha = tw * mix(0.38, 1.0, facing) * smoothstep(0.0, 0.35, fp);",
-      // a ring of light that leaves the heart on each beat and fades as it spreads
-      "  vRipple = exp(-pow((aDist - uWaveR) / 0.065, 2.0)) * (1.0 - smoothstep(0.25, 1.25, uWaveR)) * fe;",
-      "  vec4 mv = modelViewMatrix * vec4(pos, 1.0);",
-      "  float s = aSize * uSize * tw * (1.0 + aHeart * uPulse * 1.1) * mix(0.78, 1.0, facing) * (1.0 + vWrist * 0.9) * mix(1.9, 1.0, fe) * (1.0 + vRipple * 0.55);",
-      "  gl_PointSize = s * (uScale / -mv.z);", // perspective depth cueing
-      "  gl_Position = projectionMatrix * mv;",
-      "}",
-    ].join("\n");
-    const pointFrag = [
-      "uniform float uPulse; uniform vec3 uHeartColor; uniform vec3 uRimColor;",
-      "uniform float uScanY, uScanBand, uScanOn; uniform vec3 uScanColor;",
-      "uniform vec3 uWristColor; uniform float uFade;",
-      "varying vec3 vColor; varying float vAlpha; varying float vHeart; varying float vLight; varying float vRim; varying float vY; varying float vWrist; varying float vRipple;",
-      "void main(){",
-      "  vec2 c = gl_PointCoord - 0.5;",
-      "  float d = length(c);",
-      "  if (d > 0.5) discard;",
-      "  float a = smoothstep(0.5, 0.14, d);",
-      "  vec3 col = vColor * vLight;",
-      "  col = mix(col, uRimColor, vRim * 0.5);",
-      "  col = mix(col, uHeartColor, vHeart * (0.35 + 0.65 * uPulse));",
-      "  float scan = uScanOn * smoothstep(uScanBand, 0.0, abs(vY - uScanY));",
-      "  col += uScanColor * scan * 0.7;",
-      "  col += uRimColor * vRipple * 0.6;",
-      "  col = mix(col, uWristColor, clamp(vWrist, 0.0, 1.0));",
-      "  float alpha = a * vAlpha * 0.95 + scan * a * 0.5;",
-      "  gl_FragColor = vec4(col, alpha * uFade);",
-      "}",
-    ].join("\n");
-
-    const bodyMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 },
-        uPulse: { value: 0 },
-        uSize: { value: compact ? 1 : 0.9 }, // slightly finer dots now that there are more of them
-        uScale: { value: 900 },
-        uFlat: { value: 0 },
-        uHeartColor: { value: new THREE.Color("#9fd4ff") },
-        uRimColor: { value: new THREE.Color("#bcd9ff") },
-        uScanY: { value: 0 },
-        uScanBand: { value: 0.13 },
-        uScanOn: { value: compact || reduceMotion ? 0 : 1 },
-        uScanColor: { value: new THREE.Color("#d4ebff") },
-        uWrist: { value: 0 },
-        uForm: { value: reduceMotion ? 1 : 0 },
-        uWaveR: { value: 9 },
-        uWristColor: { value: new THREE.Color("#eaf6ff") },
-        uFade: { value: 1 },
-      },
-      vertexShader: pointVert,
-      fragmentShader: pointFrag,
-      transparent: true,
-      depthWrite: false,
-    });
-
-    const bodyGeo = new THREE.BufferGeometry();
-    bodyGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    bodyGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
-    bodyGeo.setAttribute("aPhase", new THREE.Float32BufferAttribute(phases, 1));
-    bodyGeo.setAttribute("aHeart", new THREE.Float32BufferAttribute(hearts, 1));
-    bodyGeo.setAttribute("aWrist", new THREE.Float32BufferAttribute(wrists, 1));
-    bodyGeo.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 3));
-    bodyGeo.setAttribute("aDist", new THREE.Float32BufferAttribute(dists, 1));
-    bodyGeo.setAttribute("aNormal", new THREE.Float32BufferAttribute(normals, 3));
-    const bodyColors = new Float32Array(COUNT * 3);
-    const colorAttr = new THREE.BufferAttribute(bodyColors, 3);
-    bodyGeo.setAttribute("aColor", colorAttr);
-    (function applyTwinTone(hex: string) {
-      const base = new THREE.Color(hex);
-      const deep = base.clone().multiplyScalar(0.62);
-      const lite = base.clone().lerp(new THREE.Color("#ffffff"), 0.42);
-      const c = new THREE.Color();
-      for (let i = 0; i < COUNT; i++) {
-        c.copy(deep).lerp(lite, shades[i]);
-        bodyColors[i * 3] = c.r;
-        bodyColors[i * 3 + 1] = c.g;
-        bodyColors[i * 3 + 2] = c.b;
+      // Creation: 0 = still in the cloud, 1 = in place. The lowest parts go first.
+      float formed(float y) { return clamp(uForm * 1.55 - y * 0.3, 0.0, 1.0); }
+      void shade(vec3 p, vec3 n) {
+        vN = normalize(normalMatrix * n);
+        vY = p.y;
+        float hd = distance(p, uHeartPos);
+        float h = clamp(1.0 - hd / 0.2, 0.0, 1.0);
+        vHeart = h * h;
+        // the part of the chest that turns to glass, always between the heart and the viewer
+        vec3 a = (modelViewMatrix * vec4(p, 1.0)).xyz;
+        vec3 b = (modelViewMatrix * vec4(uHeartPos, 1.0)).xyz;
+        vec2 w = (a.xy * b.z / a.z - b.xy - vec2(0.004, 0.014)) / vec2(0.118, 0.158);
+        vWindow = smoothstep(1.0, 0.3, length(w)) * step(b.z, a.z) * uChest;
+        // a ring of light that leaves the heart on each beat and fades as it spreads
+        vRipple = exp(-pow((hd - uWaveR) / 0.055, 2.0)) * (1.0 - smoothstep(0.2, 1.1, uWaveR));
+        // the wristband: a short length of the forearm
+        vec3 toBand = p - uWristPos;
+        float along = abs(dot(toBand, uForearm));
+        vBand = uWrist * smoothstep(0.0165, 0.0135, along) * step(length(toBand), 0.07);
+      }`;
+    const COMMON_FRAG = /* glsl */ `
+      uniform float uPulse, uFade, uScanY, uScanBand, uScanOn, uLift;
+      uniform vec3 uShadow, uMid, uLight, uRim, uHeartColor, uScanColor, uWristColor;
+      varying vec3 vN, vView;
+      varying float vOpen, vY, vHeart, vRipple, vBand, vWindow;
+      // One soft key light from the upper right, a weak fill from the left, and a
+      // cool light from behind that draws the outline on both sides.
+      float keyLight(vec3 n) {
+        vec3 k = normalize(vec3(0.62, 0.58, 0.53));
+        float key = clamp(dot(n, k) * 0.86 + 0.14, 0.0, 1.0);
+        float fill = clamp(dot(n, normalize(vec3(-0.75, 0.15, 0.45))), 0.0, 1.0);
+        vec3 h = normalize(k + normalize(vView));
+        float sheen = pow(clamp(dot(n, h), 0.0, 1.0), 18.0);
+        return (pow(key, 1.7) * 0.72 + fill * 0.13 + sheen * 0.22) * mix(0.12, 1.0, vOpen * vOpen)
+          * mix(0.5 + 0.3 * uLift, 1.0, smoothstep(0.1, 1.25, vY)); // the light falls on the head and chest
       }
-      colorAttr.needsUpdate = true;
-    })(dark ? "#5c9df2" : SETTINGS.twinTone);
+      float rimLight(vec3 n) {
+        return pow(1.0 - clamp(dot(n, normalize(vView)), 0.0, 1.0), 3.0) * mix(0.3, 1.0, vOpen);
+      }
+      vec3 tone(float l) {
+        return l < 0.4 ? mix(uShadow, uMid, l / 0.4) : mix(uMid, uLight, min((l - 0.4) / 0.6, 1.0));
+      }
+      float scanAt(float y) { return uScanOn * smoothstep(uScanBand, 0.0, abs(y - uScanY)); }`;
 
-    const bodyPoints = new THREE.Points(bodyGeo, bodyMat);
+    const skinVert = /* glsl */ `
+      ${COMMON_VERT}
+      attribute float aOpen;
+      varying float vFormed, vLine;
+      void main() {
+        vLine = position.y;
+        vec3 p = breathe(position, normal);
+        shade(p, normal);
+        vOpen = aOpen;
+        vFormed = formed(position.y);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`;
+    // Drawn first, into depth only: from then on the body hides its own far side.
+    const solidFrag = /* glsl */ `
+      varying float vFormed;
+      void main() {
+        if (vFormed < 0.9) discard;
+        gl_FragColor = vec4(0.0);
+      }`;
+    const skinFrag = /* glsl */ `
+      ${COMMON_FRAG}
+      varying float vFormed, vLine;
+      void main() {
+        vec3 n = normalize(vN);
+        float l = keyLight(n);
+        // Glass: almost clear where it faces the viewer, brighter as it curves away.
+        float edge = 1.0 - clamp(dot(n, normalize(vView)), 0.0, 1.0);
+        float glass = pow(edge, 2.2) * mix(0.35, 1.0, vOpen);
+        vec3 col = mix(uShadow, uMid, clamp(l * 1.1 + glass * 0.7 + uLift * 0.16, 0.0, 1.0))
+          + uRim * (glass * 0.55 + pow(edge, 6.0) * 0.6) * (1.0 + 0.45 * uLift);
+        float alpha = 0.26 + l * 0.34 + glass * 0.6;
+        // Level lines, like the slices of a body scan: one every 1.2 cm of height.
+        float rows = vLine / 0.012;
+        float width = fwidth(rows);
+        float line = (1.0 - smoothstep(0.0, 1.0, abs(fract(rows - 0.5) - 0.5) / width)) * (1.0 - smoothstep(0.25, 0.6, width));
+        float lines = line * (0.16 + 0.8 * l + glass * 0.45 + scanAt(vY) * 0.8) * mix(0.3, 1.0, vOpen) * (1.0 - vWindow);
+        col += uLight * lines * 0.4;
+        alpha += lines * 0.3;
+        // the chest darkens over the heart, so the heart shows through it, lit from within
+        col = mix(col, uShadow + uHeartColor * (0.03 + 0.1 * uPulse), vWindow * 0.86);
+        col += uHeartColor * vHeart * (0.06 + 0.16 * uPulse);
+        alpha = mix(alpha, 0.9, max(vWindow, vHeart * 0.6));
+        col += uScanColor * scanAt(vY) * 0.12 * (0.4 + l);
+        col += uRim * vRipple * 0.12;
+        col = mix(col, uWristColor * (0.55 + 0.45 * l), vBand * 0.9);
+        alpha = clamp(alpha + vBand, 0.0, 0.96);
+        gl_FragColor = vec4(col, alpha * smoothstep(0.9, 1.0, vFormed) * uFade);
+      }`;
+
+    const dotVert = /* glsl */ `
+      ${COMMON_VERT}
+      uniform float uSize, uScale;
+      attribute float aSize, aPhase, aOpen, aShade;
+      attribute vec3 aSeed;
+      varying float vAlpha, vShade;
+      void main() {
+        vec3 p = breathe(position, normal) + normal * 0.0008;
+        shade(p, normal);
+        vOpen = aOpen;
+        vShade = aShade;
+        float tw = 0.9 + 0.16 * sin(uTime * 1.5 + aPhase);
+        float fp = formed(position.y);
+        float fe = 1.0 - pow(1.0 - fp, 3.0);
+        vAlpha = tw * smoothstep(0.0, 0.35, fp) * smoothstep(0.02, 0.42, mix(1.0, vN.z, fe));
+        vRipple *= fe;
+        vec4 mv = modelViewMatrix * vec4(mix(p + aSeed, p, fe), 1.0);
+        vView = -mv.xyz;
+        float s = aSize * uSize * (1.0 + vHeart * uBreath * 0.1) * mix(2.4, 1.0, fe) * (1.0 + vRipple * 0.4);
+        gl_PointSize = max(s * (uScale / -mv.z), 1.0);
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const dotFrag = /* glsl */ `
+      ${COMMON_FRAG}
+      varying float vAlpha, vShade;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        vec3 n = normalize(vN);
+        float l = keyLight(n);
+        float rim = rimLight(n);
+        float scan = scanAt(vY);
+        // the light on the skin decides how bright a dot is, so the dots model the body
+        vec3 col = tone(clamp(l * 1.15 + 0.1 + (vShade - 0.5) * 0.16, 0.0, 1.0));
+        col = mix(col, uRim, clamp(rim * 0.8, 0.0, 1.0));
+        col = mix(col, uHeartColor, vHeart * (0.2 + 0.4 * uPulse));
+        col += uScanColor * scan * 0.26 + uRim * vRipple * 0.35;
+        col = mix(col, uWristColor, vBand);
+        float alpha = smoothstep(0.5, 0.2, d) * vAlpha * clamp(0.1 + l * 0.95 + rim * 0.6 + scan * 0.35 + vRipple * 0.3, 0.0, 1.0) * (1.0 - 0.92 * vWindow);
+        gl_FragColor = vec4(col, alpha * 0.72 * uFade);
+      }`;
+
+    // (these shaders write straight to the screen, so keep the colours exactly as written)
+    const exact = (hex: string) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
+    const tint = (hex: string) => ({ value: exact(hex) });
+    const bodyUniforms: Record<string, THREE.IUniform> = {
+      uTime: { value: 0 },
+      uPulse: { value: 0 },
+      uBreath: { value: 0 },
+      uSize: { value: 1 },
+      uScale: { value: 900 },
+      uForm: { value: reduceMotion ? 1 : 0 },
+      uFade: { value: 1 },
+      uLift: { value: compact ? 1 : 0 }, // a little more light on small screens
+      uWaveR: { value: 9 },
+      uChest: { value: 1 }, // how squarely the chest faces the viewer
+      uHeartPos: { value: HEART },
+      uHeartColor: tint("#9fd4ff"),
+      uScanY: { value: 0 },
+      uScanBand: { value: 0.09 },
+      uScanOn: { value: compact || reduceMotion ? 0 : 1 },
+      uScanColor: tint("#d4ebff"),
+      uWrist: { value: 0 },
+      uWristPos: { value: WRIST },
+      uForearm: { value: FOREARM },
+      uWristColor: tint("#eaf6ff"),
+      uShadow: tint(dark ? "#06142f" : "#1b2f66"),
+      uMid: tint(dark ? "#24569a" : SETTINGS.twinTone),
+      uLight: tint(dark ? "#d6e9ff" : "#c3d4f7"),
+      uRim: tint(dark ? "#7db4f2" : "#7f9fe0"),
+    };
+
+    const dotGeo = new THREE.BufferGeometry();
+    dotGeo.setAttribute("position", new THREE.BufferAttribute(dots.positions, 3));
+    dotGeo.setAttribute("normal", new THREE.BufferAttribute(dots.normals, 3));
+    dotGeo.setAttribute("aOpen", new THREE.BufferAttribute(dots.open, 1));
+    dotGeo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+    dotGeo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+    dotGeo.setAttribute("aShade", new THREE.BufferAttribute(shades, 1));
+    dotGeo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
+
+    /** One whole figure: solid form, skin, dots. All three read the same uniforms. */
+    function makeBody(uniforms: Record<string, THREE.IUniform>) {
+      const solid = new THREE.Mesh(
+        skinGeo,
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: skinVert,
+          fragmentShader: solidFrag,
+          colorWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 2,
+        }),
+      );
+      const skin = new THREE.Mesh(
+        skinGeo,
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: skinVert,
+          fragmentShader: skinFrag,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      skin.renderOrder = 1;
+      const points = new THREE.Points(
+        dotGeo,
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: dotVert,
+          fragmentShader: dotFrag,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      points.renderOrder = 2;
+      return [solid, skin, points];
+    }
 
     /* ── Heart glow sprites ── */
     function glowTexture(inner: string, outer: string) {
@@ -363,22 +382,76 @@ export default function DigitalTwinScene({
         map: glowTexture("rgba(255,255,255,0.95)", "rgba(140,200,255,0.55)"),
         transparent: true,
         depthWrite: false,
+        depthTest: false, // it shines through the chest
       }),
     );
     heartCore.position.copy(HEART);
-    heartCore.scale.setScalar(0.22);
+    heartCore.scale.setScalar(0.14);
     const heartHalo = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowTexture("rgba(170,212,255,0.40)", "rgba(140,185,255,0.16)"),
         transparent: true,
         depthWrite: false,
+        depthTest: false, // it shines through the chest
       }),
     );
     heartHalo.position.copy(HEART);
-    heartHalo.scale.setScalar(0.6);
+    heartHalo.scale.setScalar(0.4);
+
+    heartCore.renderOrder = heartHalo.renderOrder = 3;
+
+    /* ── The heart itself, seen through the chest ── */
+    const organ = heartPoints(compact ? 2400 : 4800);
+    const organGeo = new THREE.BufferGeometry();
+    organGeo.setAttribute("position", new THREE.BufferAttribute(organ.pos, 3));
+    organGeo.setAttribute("normal", new THREE.BufferAttribute(organ.normal, 3));
+    organGeo.setAttribute("aPulse", new THREE.BufferAttribute(organ.pulse, 1));
+    organGeo.setAttribute("aVein", new THREE.BufferAttribute(organ.vein, 1));
+    // its arteries come first in the list, so draw it backwards to keep them on top
+    organGeo.setIndex(Array.from(organ.vein, (_, i) => organ.vein.length - 1 - i));
+    function makeHeart(uniforms: Record<string, THREE.IUniform>) {
+      const points = new THREE.Points(
+        organGeo,
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: /* glsl */ `
+            uniform float uPulse, uScale, uForm;
+            attribute float aPulse, aVein;
+            varying float vL, vVein, vA;
+            void main() {
+              vec3 n = normalize(normalMatrix * normal);
+              float l = clamp(dot(n, normalize(vec3(0.6, 0.6, 0.53))), 0.0, 1.0);
+              vL = 0.42 + 0.62 * l * l + 0.35 * pow(l, 14.0);
+              vVein = aVein;
+              vA = smoothstep(0.0, 0.4, n.z) * smoothstep(0.75, 1.0, uForm);
+              // the chambers tighten with each beat; the great vessels hold still
+              vec4 mv = modelViewMatrix * vec4(position * (1.0 - 0.09 * uPulse * aPulse), 1.0);
+              gl_PointSize = max((aVein > 0.5 ? 0.8 : mix(1.75, 1.15, aPulse)) * uScale / -mv.z, 1.0);
+              gl_Position = projectionMatrix * mv;
+            }`,
+          fragmentShader: /* glsl */ `
+            uniform vec3 uHeartColor;
+            uniform float uPulse, uFade, uChest;
+            varying float vL, vVein, vA;
+            void main() {
+              float d = length(gl_PointCoord - 0.5);
+              if (d > 0.5) discard;
+              vec3 col = mix(uHeartColor * vL * (1.0 + 0.35 * uPulse), vec3(1.0), vVein * 0.8);
+              gl_FragColor = vec4(col, smoothstep(0.5, 0.2, d) * vA * uFade * uChest * (0.8 + 0.2 * uPulse));
+            }`,
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+        }),
+      );
+      points.position.copy(HEART);
+      points.scale.setScalar(HEART_SIZE);
+      points.renderOrder = 4;
+      return points;
+    }
 
     const figure = new THREE.Group();
-    figure.add(bodyPoints, heartCore, heartHalo);
+    figure.add(...makeBody(bodyUniforms), makeHeart(bodyUniforms), heartCore, heartHalo);
     figure.scale.setScalar(1.28);
     scene.add(figure);
 
@@ -386,7 +459,7 @@ export default function DigitalTwinScene({
        Same particles, drawn again beside the first with a drifted (amber) heart.
        Not created at all for the hero. */
     let ghost: THREE.Group | null = null;
-    let ghostMat: THREE.ShaderMaterial | null = null;
+    let ghostUniforms: Record<string, THREE.IUniform> | null = null;
     let ghostHeart: THREE.Sprite | null = null;
     let wristGlow: THREE.Sprite | null = null;
     let wristBand: THREE.Points | null = null;
@@ -398,21 +471,23 @@ export default function DigitalTwinScene({
     }
     const recordPages: RecordPage[] = [];
     if (journey) {
-      ghostMat = bodyMat.clone();
-      ghostMat.uniforms.uHeartColor.value = new THREE.Color("#ffab4d");
-      ghostMat.uniforms.uScanOn.value = 0;
-      ghostMat.uniforms.uFade.value = 0;
+      ghostUniforms = THREE.UniformsUtils.clone(bodyUniforms) as Record<string, THREE.IUniform>;
+      ghostUniforms.uHeartColor.value = exact("#ffa040");
+      ghostUniforms.uScanOn.value = 0;
+      ghostUniforms.uFade.value = 0;
       ghostHeart = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: glowTexture("rgba(255,236,205,0.95)", "rgba(255,171,77,0.5)"),
           transparent: true,
           depthWrite: false,
+          depthTest: false,
           opacity: 0,
         }),
       );
+      ghostHeart.renderOrder = 3;
       ghostHeart.position.copy(HEART);
       ghost = new THREE.Group();
-      ghost.add(new THREE.Points(bodyGeo, ghostMat), ghostHeart);
+      ghost.add(...makeBody(ghostUniforms), makeHeart(ghostUniforms), ghostHeart);
       ghost.scale.setScalar(1.28);
       ghost.visible = false;
       scene.add(ghost);
@@ -429,21 +504,20 @@ export default function DigitalTwinScene({
       );
       wristGlow.position.copy(WRIST);
       wristGlow.scale.setScalar(0.18);
-      const BAND = compact ? 260 : 420;
-      const bandPos = new Float32Array(BAND * 3);
-      for (let i = 0; i < BAND; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const r = 0.034 + Math.random() * 0.007;
-        bandPos[i * 3] = WRIST.x + Math.cos(a) * r;
-        bandPos[i * 3 + 1] = WRIST.y + (Math.random() - 0.5) * 0.05;
-        bandPos[i * 3 + 2] = WRIST.z + Math.sin(a) * r * 0.9;
-      }
+      const BAND = compact ? 500 : 900;
+      const bandDots = scatterOnBody(body, BAND, (x, y, z) => {
+        const dx = x - WRIST.x, dy = y - WRIST.y, dz = z - WRIST.z;
+        if (Math.hypot(dx, dy, dz) > 0.07) return 0;
+        return Math.abs(dx * FOREARM.x + dy * FOREARM.y + dz * FOREARM.z) < 0.014 ? 1 : 0;
+      });
+      const bandPos = bandDots.positions; // lifted off the skin by the thickness of a band
+      for (let i = 0; i < bandPos.length; i++) bandPos[i] += bandDots.normals[i] * 0.004;
       const bandGeo = new THREE.BufferGeometry();
       bandGeo.setAttribute("position", new THREE.BufferAttribute(bandPos, 3));
       wristBand = new THREE.Points(
         bandGeo,
         new THREE.PointsMaterial({
-          size: 0.013,
+          size: 0.007,
           map: glowTexture("rgba(255,255,255,1)", "rgba(190,225,255,0.6)"),
           transparent: true,
           opacity: 0,
@@ -621,8 +695,8 @@ export default function DigitalTwinScene({
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      bodyMat.uniforms.uScale.value = (h * Math.min(window.devicePixelRatio, 2)) / 105;
-      if (ghostMat) ghostMat.uniforms.uScale.value = bodyMat.uniforms.uScale.value;
+      bodyUniforms.uScale.value = (h * Math.min(window.devicePixelRatio, 2)) / 105;
+      if (ghostUniforms) ghostUniforms.uScale.value = bodyUniforms.uScale.value;
     }
     const twinResizeObserver = new ResizeObserver(resize);
     twinResizeObserver.observe(container);
@@ -649,8 +723,8 @@ export default function DigitalTwinScene({
     let driftNow = driftRef.current;
     let scrollNow = 0;
     let announced = false;
-    const CALM = new THREE.Color("#9fd4ff");
-    const DRIFTED = new THREE.Color("#ffab4d");
+    const CALM = exact("#8fcaff");
+    const DRIFTED = exact("#ffa040");
     const WHITE = new THREE.Color("#ffffff");
     const SPRITE_DRIFTED = new THREE.Color("#ffc27a");
     let rafId = 0;
@@ -664,12 +738,12 @@ export default function DigitalTwinScene({
     let wRecords = 0; // 0..1, how strongly the drifting report pages show
     let recT = 0; // their own clock
     const CHEST = new THREE.Vector3(0.04, 1.56, 0.14); // where the pages arrive
-    let spin = 0; // the figure's own slow turn, which settles while focused
+    let settle = 0; // 0..1, how far the slow turn has stopped to face the viewer
     let ghostBeat = 0;
     const CAM_BODY = new THREE.Vector3(0, 1.05, 4.35);
     const LOOK_BODY = new THREE.Vector3(0, 1.05, 0);
-    const CAM_WRIST = new THREE.Vector3(0.7, 1.2, 2.0);
-    const LOOK_WRIST = new THREE.Vector3(0.37, 1.15, 0.06);
+    const CAM_WRIST = new THREE.Vector3(0.72, 1.42, 1.75);
+    const LOOK_WRIST = new THREE.Vector3(0.37, 1.34, 0.1);
     const CAM_FUTURE = new THREE.Vector3(0.12, 1.08, 4.95);
     const LOOK_FUTURE = new THREE.Vector3(0.12, 1.05, 0);
     const _cam = new THREE.Vector3();
@@ -732,15 +806,16 @@ export default function DigitalTwinScene({
         wRecords += ((f === "records" ? 1 : 0) - wRecords) * kf;
         // The slow turn carries on while looking at the whole body, and settles
         // to face the viewer while a detail is in focus.
-        const hold = Math.max(wWrist, wFuture);
-        if (!reduceMotion) spin += dt * SETTINGS.rotationSpeed * (1 - hold);
-        const facing = Math.round(spin / (Math.PI * 2)) * Math.PI * 2;
-        spin += (facing - spin) * (1 - Math.exp(-dt * 3)) * hold;
+        settle = Math.max(wWrist, wFuture);
       }
 
       figure.rotation.y =
-        (journey ? spin : reduceMotion ? 0 : t * SETTINGS.rotationSpeed) + yaw * (1 - wWrist) + scrollNow * 1.5;
+        Math.sin(t * SETTINGS.swaySpeed) * SETTINGS.swayAngle * (1 - settle) + yaw * (1 - wWrist) + scrollNow * 1.5;
       figure.rotation.x = pitch;
+      // seen from the side or behind, the heart sinks back into the body
+      const chest = THREE.MathUtils.smoothstep(Math.cos(figure.rotation.y), 0.1, 0.65);
+      bodyUniforms.uChest.value = chest;
+      if (ghostUniforms) ghostUniforms.uChest.value = chest;
       figure.position.y = reduceMotion ? 0 : Math.sin(t * 0.6) * 0.012;
 
       // slight opposing camera sway for parallax depth; pull back on scroll
@@ -754,7 +829,7 @@ export default function DigitalTwinScene({
         camera.position.set(_cam.x - yaw * 0.22 * (1 - wWrist), _cam.y, _cam.z);
         camera.lookAt(_look);
         figure.position.x = -0.36 * wFuture;
-        bodyMat.uniforms.uWrist.value = wWrist;
+        bodyUniforms.uWrist.value = wWrist;
         if (wristGlow && wristBand) {
           const wp = reduceMotion ? 0.7 : 0.6 + 0.4 * Math.sin(t * 4.2);
           (wristGlow.material as THREE.SpriteMaterial).opacity = wWrist * (0.2 + 0.5 * wp);
@@ -777,20 +852,20 @@ export default function DigitalTwinScene({
             (r.mesh.material as THREE.MeshBasicMaterial).opacity = op;
           }
         }
-        if (ghost && ghostMat && ghostHeart) {
+        if (ghost && ghostUniforms && ghostHeart) {
           ghost.visible = wFuture > 0.01;
           if (ghost.visible) {
             ghost.position.set(0.58 * wFuture + 0.1, figure.position.y, -0.18);
             ghost.rotation.y = figure.rotation.y;
             ghostBeat = (ghostBeat + (dt * 98) / 60) % 1; // the drifted, faster pace
             const gp = reduceMotion ? 0.25 : heartbeat(ghostBeat);
-            ghostMat.uniforms.uTime.value = t;
-            ghostMat.uniforms.uPulse.value = gp;
-            ghostMat.uniforms.uForm.value = 1;
-            ghostMat.uniforms.uWaveR.value = ghostBeat * 1.5;
-            ghostMat.uniforms.uFade.value = 0.5 * wFuture;
-            ghostHeart.scale.setScalar(0.2 + gp * 0.1);
-            (ghostHeart.material as THREE.SpriteMaterial).opacity = (0.5 + gp * 0.3) * wFuture;
+            ghostUniforms.uTime.value = t;
+            ghostUniforms.uPulse.value = gp;
+            ghostUniforms.uForm.value = 1;
+            ghostUniforms.uWaveR.value = ghostBeat * 1.5;
+            ghostUniforms.uFade.value = 0.5 * wFuture;
+            ghostHeart.scale.setScalar(0.3 + gp * 0.1);
+            (ghostHeart.material as THREE.SpriteMaterial).opacity = (0.2 + gp * 0.25) * wFuture;
           }
         }
       }
@@ -798,25 +873,26 @@ export default function DigitalTwinScene({
       // 72 bpm at rest, rising to ~98 when drifted
       beatPhase = (beatPhase + (dt * (72 + 26 * driftNow)) / 60) % 1;
       const pulse = SETTINGS.heartbeat && !reduceMotion ? heartbeat(beatPhase) : 0.25;
-      (bodyMat.uniforms.uHeartColor.value as THREE.Color).copy(CALM).lerp(DRIFTED, driftNow);
+      (bodyUniforms.uHeartColor.value as THREE.Color).copy(CALM).lerp(DRIFTED, driftNow);
       (heartCore.material as THREE.SpriteMaterial).color.copy(WHITE).lerp(SPRITE_DRIFTED, driftNow);
-      (heartHalo.material as THREE.SpriteMaterial).color.copy(WHITE).lerp(DRIFTED, driftNow);
-      bodyMat.uniforms.uTime.value = t;
-      bodyMat.uniforms.uPulse.value = pulse;
+      (heartHalo.material as THREE.SpriteMaterial).color.copy(WHITE).lerp(SPRITE_DRIFTED, driftNow);
+      bodyUniforms.uTime.value = t;
+      bodyUniforms.uPulse.value = pulse;
+      if (!reduceMotion) bodyUniforms.uBreath.value = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 4.6); // 13 breaths a minute
       if (!reduceMotion) {
         formT += dt;
-        bodyMat.uniforms.uForm.value = Math.min(1, formT / FORM_SECONDS);
+        bodyUniforms.uForm.value = Math.min(1, formT / FORM_SECONDS);
         // the ripple starts at the heart on the beat and runs outward
-        bodyMat.uniforms.uWaveR.value = beatPhase * 1.5;
+        bodyUniforms.uWaveR.value = beatPhase * 1.5;
       }
-      if (bodyMat.uniforms.uScanOn.value > 0) {
-        bodyMat.uniforms.uScanY.value = SCAN_LO + ((t % SCAN_PERIOD) / SCAN_PERIOD) * (SCAN_HI - SCAN_LO);
+      if (bodyUniforms.uScanOn.value > 0) {
+        bodyUniforms.uScanY.value = SCAN_LO + ((t % SCAN_PERIOD) / SCAN_PERIOD) * (SCAN_HI - SCAN_LO);
       }
 
-      heartCore.scale.setScalar(0.2 + pulse * 0.1);
-      heartHalo.scale.setScalar(0.52 + pulse * 0.22);
-      (heartCore.material as THREE.SpriteMaterial).opacity = 0.65 + pulse * 0.35;
-      (heartHalo.material as THREE.SpriteMaterial).opacity = 0.35 + pulse * 0.3;
+      heartCore.scale.setScalar(0.12 + pulse * 0.05);
+      heartHalo.scale.setScalar(0.34 + pulse * 0.14);
+      (heartCore.material as THREE.SpriteMaterial).opacity = (0.12 + pulse * 0.2) * chest;
+      (heartHalo.material as THREE.SpriteMaterial).opacity = (0.3 + pulse * 0.3) * chest;
       if (!reduceMotion && formT < FORM_SECONDS + 0.6) {
         // the heart lights up once the chest around it has formed
         const lit = THREE.MathUtils.smoothstep(formT / FORM_SECONDS, 0.6, 1.1);

@@ -181,7 +181,7 @@ export default function HowItWorks() {
                 <div className="stage absolute inset-0 !rounded-none">
                   <JourneyTwin focus={TWIN_STORY[i].focus} poster={TWIN_STORY[i].poster} />
                 </div>
-                <p className="absolute inset-x-6 bottom-5 z-10 flex flex-wrap justify-between gap-x-4 text-[13px] text-navy-100">
+                <p className="absolute inset-x-6 bottom-5 z-10 flex flex-wrap justify-between gap-x-4 text-note text-navy-100">
                   <span className="font-semibold text-cream">{TWIN_STORY[i].caption}</span>
                   <span>Digital twin, illustration</span>
                 </p>
@@ -189,10 +189,10 @@ export default function HowItWorks() {
               <div className="flex flex-col">
                 <div className="flex flex-col gap-3 px-6 pb-8 pt-8 sm:px-8">
                   <p className="section-label">{s.tag}</p>
-                  <h3 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em]">
+                  <h3 className="font-display text-subheading">
                     {s.title}
                   </h3>
-                  <p className="text-[17px] text-body">{s.body}</p>
+                  <p className="text-copy text-body">{s.body}</p>
                 </div>
                 {/* The app screen, rising out of the bottom of the card. */}
                 <div
@@ -246,7 +246,7 @@ export default function HowItWorks() {
                     <span />
                   </span>
                   <p className="section-label">{s.tag}</p>
-                  <h3 className="mt-1 font-display text-[clamp(25px,2.35vw,34px)] font-medium leading-[1.1] tracking-[-0.03em]">
+                  <h3 className="mt-1 font-display text-subheading">
                     <button
                       type="button"
                       onClick={() => goTo(i)}
@@ -259,7 +259,7 @@ export default function HowItWorks() {
                   </h3>
                   <div className="how-more">
                     <div>
-                      <p className="pt-3 text-[17px] leading-[1.55] text-navy-100">{s.body}</p>
+                      <p className="pt-3 text-copy text-navy-100">{s.body}</p>
                     </div>
                   </div>
                 </li>
@@ -285,7 +285,7 @@ export default function HowItWorks() {
               </div>
             ))}
 
-            <p className="absolute bottom-7 left-[56%] z-10 -translate-x-1/2 whitespace-nowrap text-center text-[13px] text-navy-100">
+            <p className="absolute bottom-7 left-[56%] z-10 -translate-x-1/2 whitespace-nowrap text-center text-note text-navy-100">
               Digital twin, illustration
             </p>
           </div>

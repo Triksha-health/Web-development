@@ -85,9 +85,9 @@ function Delta({ pct, days }: { pct: number | null; days: number }) {
   const up = pct > 0;
   const flat = pct === 0;
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
       <span
-        className={`a-mono inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+        className={`a-num inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-semibold ${
           flat ? "bg-white/10 text-[color:var(--a-soft)]" : up ? "bg-[#2FB28C]/20 text-[#7FE3C4]" : "bg-[#E5674F]/20 text-[#FFB4A8]"
         }`}
       >
@@ -102,13 +102,13 @@ function Delta({ pct, days }: { pct: number | null; days: number }) {
 function Stat({ title, value, note, dot, children }: { title: string; value: string; note?: string; dot?: string; children?: React.ReactNode }) {
   return (
     <div className="glass-panel flex flex-col gap-4 p-6">
-      <dt className="a-kicker flex items-center gap-2">
+      <dt className="a-label flex items-center gap-2">
         {dot && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full" style={{ background: dot }} />}
         {title}
       </dt>
       <dd className="a-figure">{value}</dd>
       {(note || children) && (
-        <dd className={`flex flex-col gap-2 text-[13px] ${muted}`}>
+        <dd className={`flex flex-col gap-2 text-[14px] ${muted}`}>
           {children}
           {note && <span>{note}</span>}
         </dd>
@@ -123,16 +123,16 @@ function BarList({ title, rows, names, empty }: { title: string; rows: Ranked[];
   const total = rows.reduce((sum, r) => sum + r.visitors, 0) || 1;
   return (
     <section className="glass-panel flex flex-col gap-5 p-6">
-      <h3 className="a-kicker">{title}</h3>
-      {rows.length === 0 && <p className={`text-[15px] ${muted}`}>{empty}</p>}
+      <h3 className="a-label">{title}</h3>
+      {rows.length === 0 && <p className={`text-[16px] ${muted}`}>{empty}</p>}
       <ul className="flex flex-col gap-4">
         {rows.map((r) => (
           <li key={r.name} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="truncate text-[15px] font-medium text-[color:var(--a-text)]">{names?.[r.name] ?? r.name}</span>
+              <span className="truncate text-[16px] font-medium text-[color:var(--a-text)]">{names?.[r.name] ?? r.name}</span>
               <span className="flex flex-none items-baseline gap-2">
-                <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
-                <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
+                <span className="text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
+                <span className={`a-num w-11 text-right text-[14px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
@@ -152,13 +152,13 @@ function BarList({ title, rows, names, empty }: { title: string; rows: Ranked[];
 function JoinedTable({ title, first, rows, empty, note }: { title: string; first: string; rows: Joined[]; empty: string; note?: string }) {
   return (
     <section className="glass-panel flex min-w-0 flex-col gap-5 p-6">
-      <h3 className="a-kicker">{title}</h3>
-      {rows.length === 0 && <p className={`text-[15px] ${muted}`}>{empty}</p>}
+      <h3 className="a-label">{title}</h3>
+      {rows.length === 0 && <p className={`text-[16px] ${muted}`}>{empty}</p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[420px] text-left text-[15px]">
+          <table className="w-full min-w-[420px] text-left text-[16px]">
             <thead>
-              <tr className={`a-mono text-[12px] ${muted}`}>
+              <tr className={`a-num text-[14px] ${muted}`}>
                 <th scope="col" className="pb-3 pr-4 font-medium">{first}</th>
                 <th scope="col" className="pb-3 pr-4 text-right font-medium">Visitors</th>
                 <th scope="col" className="pb-3 pr-4 text-right font-medium">Sign-ups</th>
@@ -170,8 +170,8 @@ function JoinedTable({ title, first, rows, empty, note }: { title: string; first
                 <tr key={r.name} className="border-t border-white/[0.08]">
                   <th scope="row" className="max-w-[220px] truncate py-3 pr-4 font-medium text-[color:var(--a-text)]">{r.name}</th>
                   <td className="py-3 pr-4 text-right tabular-nums text-[color:var(--a-soft)]">{num(r.visitors)}</td>
-                  <td className="py-3 pr-4 text-right font-display font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.signups)}</td>
-                  <td className={`a-mono py-3 text-right text-[13px] ${muted}`}>
+                  <td className="py-3 pr-4 text-right font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.signups)}</td>
+                  <td className={`a-num py-3 text-right text-[14px] ${muted}`}>
                     {r.visitors > 0 ? `${((r.signups / r.visitors) * 100).toFixed(1)}%` : "No data"}
                   </td>
                 </tr>
@@ -180,7 +180,7 @@ function JoinedTable({ title, first, rows, empty, note }: { title: string; first
           </table>
         </div>
       )}
-      {note && <p className={`text-[13px] ${muted}`}>{note}</p>}
+      {note && <p className={`text-[14px] ${muted}`}>{note}</p>}
     </section>
   );
 }
@@ -189,21 +189,21 @@ function JoinedTable({ title, first, rows, empty, note }: { title: string; first
 function AiPanel({ ai }: { ai: NonNullable<Analytics["ai"]> }) {
   return (
     <section className="glass-panel flex flex-col gap-5 p-6">
-      <h3 className="a-kicker">From AI assistants</h3>
+      <h3 className="a-label">From AI assistants</h3>
       <div className="flex items-baseline gap-3">
         <span className="a-figure">{num(ai.visitors)}</span>
-        <span className={`text-[13px] ${muted}`}>
+        <span className={`text-[14px] ${muted}`}>
           visitors, {num(ai.signups)} {ai.signups === 1 ? "sign-up" : "sign-ups"}
         </span>
       </div>
       {ai.sources.length === 0 && (
-        <p className={`text-[15px] ${muted}`}>No visits from ChatGPT, Perplexity, Gemini, Copilot or Claude yet.</p>
+        <p className={`text-[16px] ${muted}`}>No visits from ChatGPT, Perplexity, Gemini, Copilot or Claude yet.</p>
       )}
       <ul className="flex flex-col gap-3">
         {ai.sources.map((r) => (
           <li key={r.name} className="flex items-baseline justify-between gap-4">
-            <span className="truncate text-[15px] font-medium text-[color:var(--a-text)]">{r.name}</span>
-            <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
+            <span className="truncate text-[16px] font-medium text-[color:var(--a-text)]">{r.name}</span>
+            <span className="text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
           </li>
         ))}
       </ul>
@@ -219,8 +219,8 @@ function DeviceShare({ rows }: { rows: Ranked[] }) {
   const total = rows.reduce((sum, r) => sum + r.visitors, 0);
   return (
     <section className="glass-panel flex flex-col gap-5 p-6">
-      <h3 className="a-kicker">Devices</h3>
-      {total === 0 && <p className={`text-[15px] ${muted}`}>No visits yet.</p>}
+      <h3 className="a-label">Devices</h3>
+      {total === 0 && <p className={`text-[16px] ${muted}`}>No visits yet.</p>}
       {total > 0 && (
         <>
           <div className="flex h-3 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={rows.map((r) => `${DEVICE[r.name] ?? r.name} ${Math.round((r.visitors / total) * 100)}%`).join(", ")}>
@@ -231,13 +231,13 @@ function DeviceShare({ rows }: { rows: Ranked[] }) {
           <ul className="flex flex-col gap-4">
             {rows.map((r) => (
               <li key={r.name} className="flex items-baseline justify-between gap-4">
-                <span className="flex items-center gap-2 text-[15px] font-medium text-[color:var(--a-text)]">
+                <span className="flex items-center gap-2 text-[16px] font-medium text-[color:var(--a-text)]">
                   <span aria-hidden="true" className="h-3 w-3 flex-none rounded-[4px]" style={{ background: DEVICE_COLOR[r.name] }} />
                   {DEVICE[r.name] ?? r.name}
                 </span>
                 <span className="flex flex-none items-baseline gap-2">
-                  <span className="font-display text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
-                  <span className={`a-mono w-9 text-right text-[12px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
+                  <span className="text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{num(r.visitors)}</span>
+                  <span className={`a-num w-11 text-right text-[14px] ${muted}`}>{Math.round((r.visitors / total) * 100)}%</span>
                 </span>
               </li>
             ))}
@@ -358,8 +358,8 @@ export default function AdminWaitlist() {
     analytics && analytics.visitors > 0 ? `${((analytics.signups / analytics.visitors) * 100).toFixed(1)}%` : "No data";
 
 
-  const h2 = "a-title text-[clamp(26px,2.4vw,34px)]";
-  const th = "a-kicker px-6 py-3 !text-[11px] !text-[color:var(--a-mute)]";
+  const h2 = "a-title text-subheading";
+  const th = "a-label px-6 py-3 !text-[color:var(--a-mute)]";
 
   return (
     <div className="admin-stage">
@@ -371,8 +371,8 @@ export default function AdminWaitlist() {
             </Link>
             <span aria-hidden="true" className="hidden h-9 w-px bg-white/15 sm:block" />
             <div className="flex flex-col gap-0.5">
-              <h1 className="a-title text-[20px]">Team dashboard</h1>
-              <p className="a-kicker !text-[11px] !text-[color:var(--a-mute)]">Private · team only</p>
+              <h1 className="a-title text-minor">Team dashboard</h1>
+              <p className="a-label !text-[color:var(--a-mute)]">Private · team only</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -395,7 +395,7 @@ export default function AdminWaitlist() {
         <section className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <p className="a-kicker">Website</p>
+              <p className="a-label">Website</p>
               <h2 className={h2}>
                 Visitors <span className="text-[color:var(--a-sky)]">in the last {days} days</span>
               </h2>
@@ -407,7 +407,7 @@ export default function AdminWaitlist() {
                   type="button"
                   onClick={() => setDays(r)}
                   aria-pressed={days === r}
-                  className={`glass-btn a-mono !rounded-lg !px-4 !py-2 !text-[13px] ${days === r ? "" : "!border-transparent !bg-transparent"}`}
+                  className={`glass-btn !rounded-lg !px-4 !py-2 ${days === r ? "" : "!border-transparent !bg-transparent"}`}
                 >
                   {r}D<span className="sr-only"> ({r} days)</span>
                 </button>
@@ -443,9 +443,9 @@ export default function AdminWaitlist() {
               </dl>
 
               <section className="glass-panel flex flex-col gap-5 p-6 sm:p-7">
-                <h3 className="a-kicker">Visitors and page views per day</h3>
+                <h3 className="a-label">Visitors and page views per day</h3>
                 <TrendChart daily={analytics.daily} />
-                <p className={`text-[13px] ${muted}`}>
+                <p className={`text-[14px] ${muted}`}>
                   {analytics.countingSince
                     ? `Counting started on ${dayLabel(analytics.countingSince)}. No cookies are used, and no personal details are stored.`
                     : "No visits recorded yet. Counting starts with the first visitor after this version goes live."}
@@ -484,7 +484,7 @@ export default function AdminWaitlist() {
         {/* Waitlist */}
         <section className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <p className="a-kicker">Waitlist</p>
+            <p className="a-label">Waitlist</p>
             <h2 className={h2}>
               People waiting <span className="text-[color:var(--a-sky)]">for Triksha</span>
             </h2>
@@ -499,14 +499,14 @@ export default function AdminWaitlist() {
                 <Stat title="Clinicians" value={num(waitlist.byAudience.clinician)} />
               </dl>
               {waitlist.byAudience.unknown > 0 && (
-                <p className={`-mt-2 text-[13px] ${muted}`}>
+                <p className={`-mt-2 text-[14px] ${muted}`}>
                   {waitlist.byAudience.unknown} joined before we asked who they were joining for.
                 </p>
               )}
 
               <div className="glass-panel overflow-x-auto">
-                <table className="w-full min-w-[560px] text-left text-[15px]">
-                  <caption className="a-kicker px-6 pb-3 pt-6 text-left">Sign-ups, newest first</caption>
+                <table className="w-full min-w-[560px] text-left text-[16px]">
+                  <caption className="a-label px-6 pb-3 pt-6 text-left">Sign-ups, newest first</caption>
                   <thead>
                     <tr className="border-b border-white/10">
                       <th className={th}>Email</th>
@@ -519,11 +519,11 @@ export default function AdminWaitlist() {
                       <tr key={s.email} className="border-b border-white/[0.07] transition-colors last:border-0 hover:bg-white/[0.05]">
                         <td className="px-6 py-4 font-semibold text-[color:var(--a-text)]">{s.email}</td>
                         <td className="px-6 py-4">
-                          <span className={`inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-0.5 text-[13px] ${soft}`}>
+                          <span className={`inline-flex rounded-full border border-white/15 bg-white/[0.06] px-3 py-0.5 text-[14px] ${soft}`}>
                             {(s.joiningFor && AUDIENCE[s.joiningFor]) || "Not recorded"}
                           </span>
                         </td>
-                        <td className={`a-mono px-6 py-4 text-[13px] ${soft}`}>{when(s.subscribedAt)}</td>
+                        <td className={`a-num px-6 py-4 text-[14px] ${soft}`}>{when(s.subscribedAt)}</td>
                       </tr>
                     ))}
                     {waitlist.items.length === 0 && (
@@ -544,7 +544,7 @@ export default function AdminWaitlist() {
         {messages && (
           <section className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <p className="a-kicker">Messages</p>
+              <p className="a-label">Messages</p>
               <h2 className={h2}>
                 From the <span className="text-[color:var(--a-sky)]">pilot contact form</span>
               </h2>
@@ -554,22 +554,22 @@ export default function AdminWaitlist() {
               {messages.map((m, i) => (
                 <li key={`${m.email}-${m.createdAt}-${i}`} className="glass-panel flex flex-col gap-3 p-6">
                   <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-                    <span className="a-kicker" style={m.topic === "pilot" ? { color: "#7FE3C4" } : undefined}>
+                    <span className="a-label" style={m.topic === "pilot" ? { color: "#7FE3C4" } : undefined}>
                       {m.topic === "pilot" ? "Clinical pilot" : "General"}
                     </span>
-                    <span className={`a-mono text-[12px] ${muted}`}>{when(m.createdAt)}</span>
+                    <span className={`a-num text-[14px] ${muted}`}>{when(m.createdAt)}</span>
                   </div>
-                  <p className="a-title text-[20px]">
+                  <p className="a-title text-minor">
                     {m.name}
                     {m.organisation ? <span className={`font-normal ${soft}`}>, {m.organisation}</span> : null}
                   </p>
                   <a
                     href={mailtoHref(m.email)}
-                    className="self-start text-[15px] font-semibold text-[color:var(--a-sky)] underline underline-offset-2 hover:text-white"
+                    className="self-start text-[16px] font-semibold text-[color:var(--a-sky)] underline underline-offset-2 hover:text-white"
                   >
                     {m.email}
                   </a>
-                  <p className={`whitespace-pre-wrap text-[15px] leading-relaxed ${soft}`}>{m.message}</p>
+                  <p className={`whitespace-pre-wrap text-[16px] leading-relaxed ${soft}`}>{m.message}</p>
                 </li>
               ))}
             </ul>

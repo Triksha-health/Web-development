@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
   plugins: [react()],
+  assetsInclude: ["**/*.bin"], // the 3D body behind the digital twin
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
