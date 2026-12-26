@@ -8,7 +8,7 @@ function Figure({ caption, children }: { caption: string; children: ReactNode })
   return (
     <figure className="flex flex-col gap-3">
       {children}
-      <figcaption className="text-sm text-muted">{caption}</figcaption>
+      <figcaption className="text-note text-muted">{caption}</figcaption>
     </figure>
   );
 }
@@ -49,15 +49,15 @@ export function HealthBookScreen() {
   );
 }
 
-export function TwinPicture({ step, alt }: { step: 2 | 3; alt: string }) {
+export function TwinPicture({ picture, alt }: { picture: "twin-records" | "twin-step-3"; alt: string }) {
   return (
     <Figure caption="Digital twin, illustration.">
       <div className="stage flex justify-center px-6 py-[4%]" style={{ "--glow-x": "50%" } as CSSProperties}>
         <img
-          src={`/img/twin-step-${step}.webp`}
+          src={`/img/${picture}.webp`}
           alt={alt}
-          width={569}
-          height={600}
+          width={797}
+          height={840}
           loading="lazy"
           className="h-auto max-h-[520px] w-auto max-w-full"
         />
@@ -70,7 +70,7 @@ export function DriftPicture() {
   return (
     <Figure caption="An example of drift. The numbers are examples, not real patient data.">
       <div className="stage px-[clamp(18px,3.4vw,44px)] pb-7 pt-7 text-cream lg:pb-9 lg:pt-9">
-        <p className="mb-9 text-[14px] text-navy-100">Resting heart rate, beats a minute</p>
+        <p className="mb-9 text-note text-navy-100">Resting heart rate, beats a minute</p>
         <div className="drift-area">
           <DriftChart day={DAYS} />
           <DayScale day={DAYS} />

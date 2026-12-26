@@ -58,11 +58,11 @@ export default function Clinicians() {
                 loading="lazy"
                 className="doc-page h-auto w-full rounded-t-[10px]"
               />
-              <span className="cta cta-navy absolute bottom-6 left-1/2 -translate-x-1/2 !px-5 !py-2.5 !text-[15px] shadow-[0_12px_30px_-6px_rgba(12,37,71,0.5)]">
+              <span className="cta cta-navy absolute bottom-6 left-1/2 -translate-x-1/2 !px-5 !py-2.5 shadow-[0_12px_30px_-6px_rgba(12,37,71,0.5)]">
                 Open the full page
               </span>
             </a>
-            <figcaption className="text-sm text-muted">
+            <figcaption className="text-note text-muted">
               Sample summary. Not real patient data and not a diagnosis.
             </figcaption>
           </figure>
@@ -70,10 +70,10 @@ export default function Clinicians() {
           <dl className="flex flex-col justify-between gap-9 lg:py-3 lg:pb-12">
             {POINTS.map((p, i) => (
               <div key={p.title} className="flex flex-col gap-2" data-reveal style={step(i)}>
-                <dt className="font-display text-[clamp(23px,1.9vw,28px)] font-medium leading-[1.15] tracking-[-0.025em]">
+                <dt className="font-display text-minor">
                   {p.title}
                 </dt>
-                <dd className="max-w-[30em] text-[17px] leading-[1.55] text-body">{p.body}</dd>
+                <dd className="max-w-[30em] text-copy text-body">{p.body}</dd>
               </div>
             ))}
           </dl>
@@ -85,7 +85,7 @@ export default function Clinicians() {
           style={{ "--glow-x": "12%" } as CSSProperties}
           data-reveal
         >
-          <p className="font-display text-[clamp(28px,3.1vw,46px)] font-medium leading-[1.06] tracking-[-0.034em] [text-wrap:balance]">
+          <p className="font-display text-subheading [text-wrap:balance]">
             We are looking for hospitals and cardiologists to join our first clinical pilot.
           </p>
           <PilotForm />

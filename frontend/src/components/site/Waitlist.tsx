@@ -72,13 +72,13 @@ export default function Waitlist() {
             The id sits on a wrapper because the heading itself moves as it appears. */}
         <div id="waitlist" className="scroll-mt-[calc(var(--nav-h)+28px)]">
           <h2
-            className="font-display text-[clamp(46px,7.2vw,116px)] font-medium leading-[0.96] tracking-[-0.047em]"
+            className="font-display text-section"
             data-reveal
           >
             Join the waitlist
           </h2>
         </div>
-        <p className="lede mt-6" data-reveal>
+        <p className="lede mt-6 [text-wrap:balance]" data-reveal>
           Join the waitlist for family plans. No spam, just one email when Triksha is ready for
           you.
         </p>
@@ -90,7 +90,7 @@ export default function Waitlist() {
           data-reveal
         >
           <div className="flex flex-col gap-2">
-            <label htmlFor="wl-email" className="text-[15px] font-semibold">
+            <label htmlFor="wl-email" className="text-label font-semibold">
               Email address
             </label>
             <input
@@ -108,7 +108,7 @@ export default function Waitlist() {
             />
           </div>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-[15px] font-semibold">I’m joining for</legend>
+            <legend className="mb-2 text-label font-semibold">I’m joining for</legend>
             <div className="choice-row">
               {AUDIENCES.map((a) => (
                 <label key={a.value} className="choice">
@@ -146,11 +146,11 @@ export default function Waitlist() {
           <button
             type="submit"
             disabled={loading}
-            className="cta cta-blue mt-1 !py-4 !text-[17px] disabled:cursor-wait disabled:opacity-70"
+            className="cta cta-blue mt-1 !py-4 disabled:cursor-wait disabled:opacity-70"
           >
             {loading ? "Joining…" : "Join the waitlist"}
           </button>
-          <p id="wl-status" role="status" aria-live="polite" className="min-h-[1.5em] text-center text-[15px] font-semibold">
+          <p id="wl-status" role="status" aria-live="polite" className="min-h-[1.5em] text-center text-label font-semibold">
             {status.kind !== "idle" && (
               <span
                 className={
@@ -179,7 +179,7 @@ export default function Waitlist() {
               </span>
             )}
           </p>
-          <p className="-mt-2 text-center text-[14px] text-muted">
+          <p className="-mt-2 text-center text-note text-muted">
             We use your email only for this waitlist. See our{" "}
             <Link to="/privacy" className="text-link font-semibold">
               privacy policy

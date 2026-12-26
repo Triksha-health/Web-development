@@ -27,7 +27,7 @@ export default function Statement() {
         <div className="flex flex-col gap-8">
           <p
             data-reveal
-            className="stmt font-display text-[clamp(42px,5.9vw,96px)] font-medium leading-[0.98] tracking-[-0.042em] text-ink-900"
+            className="stmt font-display text-section text-ink-900 [text-wrap:balance]"
           >
             {WORDS.map((word, i) => (
               <span
@@ -54,7 +54,7 @@ export default function Statement() {
               {NOISE.map((n, i) => (
                 <div
                   key={n.time}
-                  className="noise-row -mb-5 flex h-[58px] items-start justify-between gap-4 rounded-t-[22px] border border-b-0 border-line-strong bg-canvas-paper px-5 pt-3 text-[14px] text-body"
+                  className="noise-row -mb-5 flex h-[58px] items-start justify-between gap-4 rounded-t-[22px] border border-b-0 border-line-strong bg-canvas-paper px-5 pt-3 text-note text-body"
                   style={{ opacity: n.fade, marginInline: n.inset, "--c": i } as CSSProperties}
                 >
                   <span>Heart rate alert</span>
@@ -64,25 +64,25 @@ export default function Statement() {
             </div>
 
             <div className="signal-card relative flex flex-col gap-4 rounded-[24px] bg-cream p-7 text-[#14202E] shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-            <p className="flex items-center gap-2.5 text-[13px] font-semibold text-[#8F5008]">
+            <p className="flex items-center gap-2.5 text-note font-semibold text-[#8F5008]">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#C9781E]" />
               One alert, with the reason
             </p>
-            <p className="font-display text-[clamp(23px,1.9vw,28px)] font-medium leading-[1.1] tracking-[-0.025em]">
+            <p className="font-display text-minor [text-wrap:balance]">
               Your resting heart rate has been rising for 14 days.
             </p>
             <dl className="flex flex-col border-t border-[#DDD8CF]">
               {DETAIL.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-6 border-b border-[#DDD8CF] py-3 text-[15px]">
+                <div key={k} className="flex items-baseline justify-between gap-6 border-b border-[#DDD8CF] py-3 text-label">
                   <dt className="flex-none text-[#545F6D]">{k}</dt>
-                  <dd className="text-right font-medium">{v}</dd>
+                  <dd className="text-right font-medium [text-wrap:balance]">{v}</dd>
                 </div>
               ))}
             </dl>
             </div>
           </div>
 
-          <figcaption className="text-[13px] text-muted">
+          <figcaption className="text-note text-muted">
             Illustration. Alerts that say little, and one that says what changed, for how
             long, and what to do.
           </figcaption>

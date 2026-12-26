@@ -134,10 +134,10 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
 
         <div className="relative flex flex-col justify-center gap-7 px-[clamp(22px,3.6vw,56px)] pb-6 pt-2 lg:py-12 lg:pl-0">
           <div className="flex flex-col gap-3" aria-live="polite">
-            <p className="text-[15px] font-medium text-navy-100">You, 38. Day {day} of 30.</p>
+            <p className="text-label font-medium text-navy-100">You, 38. Day {day} of 30.</p>
             {/* All three share one grid cell, so the panel never changes height and
                 the slider below stays put while it is dragged. Same for the chips. */}
-            <div className="grid max-w-[17em] font-display text-[clamp(28px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.032em] text-cream [text-wrap:balance]">
+            <div className="grid max-w-[17em] font-display text-subheading text-cream [text-wrap:balance]">
               {HEADLINES.map((text, i) => (
                 <p key={text} className={`[grid-area:1/1] ${i === stage ? "" : "invisible"}`}>
                   {text}
@@ -154,7 +154,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
               >
                 <dt className="text-navy-100">{r.label}</dt>
                 <dd
-                  className={`text-right font-display text-[16px] font-medium sm:text-[clamp(17px,1.5vw,21px)] tabular-nums tracking-[-0.015em] transition-colors duration-300 ${
+                  className={`text-right text-reading tabular-nums transition-colors duration-300 ${
                     r.moved ? "text-[#ffb866]" : "text-cream"
                   }`}
                 >
@@ -173,7 +173,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
                 {chips.map((chip) => (
                   <span
                     key={chip}
-                    className={`rounded-full border px-3.5 py-[6px] text-[13px] font-semibold ${
+                    className={`rounded-full border px-3.5 py-[6px] text-note font-semibold ${
                       i === 2 ? "border-transparent bg-white/10 text-cream" : "border-white/15 text-navy-100"
                     }`}
                   >
@@ -189,25 +189,23 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
       {/* The 30 days. The slider is the chart's own time axis: its handle sits
           exactly under the day being shown (see .drift-area). */}
       <div className="border-t border-white/10 bg-[#050e1e]/60 px-[clamp(18px,3.6vw,56px)] pb-7 pt-8 lg:pb-9 lg:pt-10">
-        <div className="mb-7 flex items-start justify-between gap-6 lg:mb-9">
-          <div className="flex flex-col gap-2.5">
-            <label htmlFor="twin-day" className="font-display text-[clamp(22px,1.9vw,28px)] font-medium leading-[1.1] tracking-[-0.026em]">
-              Drag through 30 days
-            </label>
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-navy-100">
-              <span>Resting heart rate, beats a minute</span>
-              <span className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-[#a9d0fa]" /> Each night
-              </span>
-              <span className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-[#a9d0fa]" /> Trend
-              </span>
-            </p>
-          </div>
+        <div className="mb-7 grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 sm:items-start sm:gap-y-2.5 lg:mb-9">
+          <label htmlFor="twin-day" className="font-display text-minor [text-wrap:balance]">
+            Drag through 30 days
+          </label>
+          <p className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-note text-navy-100 sm:col-span-1">
+            <span className="w-full sm:w-auto">Resting heart rate, beats a minute</span>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-[#a9d0fa]" /> Each night
+            </span>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-[#a9d0fa]" /> Trend
+            </span>
+          </p>
           <button
             type="button"
             onClick={playing ? stop : play}
-            className="flex min-h-[44px] flex-none items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] px-5 text-[15px] font-semibold text-cream transition-[background-color,color,transform] duration-150 hover:bg-cream hover:text-navy active:scale-[0.97]"
+            className="col-start-2 row-start-1 flex min-h-[44px] items-center gap-2.5 rounded-full border border-white/20 sm:row-span-2 bg-white/[0.06] px-5 font-display text-button text-cream transition-[background-color,color,transform] duration-150 hover:bg-cream hover:text-navy active:scale-[0.97]"
           >
             <svg aria-hidden="true" width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
               <path d={playing ? "M0 0h3.2v12H0zM6.8 0H10v12H6.8z" : "M0 .6v10.8a.6.6 0 0 0 .9.5l8.7-5.4a.6.6 0 0 0 0-1L.9.1A.6.6 0 0 0 0 .6Z"} />
@@ -241,7 +239,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
           />
           <DayScale day={day} />
         </div>
-        <p className="mt-8 text-[13px] leading-relaxed text-navy-200 [text-wrap:pretty]">
+        <p className="mt-8 text-note text-navy-200 [text-wrap:pretty]">
           Illustrative alert. The engine is in development. The numbers are examples, not real
           patient data or a measurement of how Triksha performs.
         </p>

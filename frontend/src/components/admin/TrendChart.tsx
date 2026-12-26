@@ -96,7 +96,7 @@ export default function TrendChart({ daily }: { daily: TrendDay[] }) {
     <div className="flex flex-col gap-4">
       <ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Lines in this chart">
         {SERIES.map((s) => (
-          <li key={s.key} className="flex items-center gap-2 text-sm text-[color:var(--a-soft)]">
+          <li key={s.key} className="flex items-center gap-2 text-[15px] text-[color:var(--a-soft)]">
             <span aria-hidden="true" className="h-[3px] w-5 rounded-full" style={{ background: s.color }} />
             {s.name}
           </li>
@@ -104,7 +104,7 @@ export default function TrendChart({ daily }: { daily: TrendDay[] }) {
       </ul>
 
       <div className="flex gap-3">
-        <div className="a-mono relative h-[260px] w-8 flex-none text-[11px] text-[color:var(--a-mute)]" aria-hidden="true">
+        <div className="a-num relative h-[260px] w-8 flex-none text-[14px] text-[color:var(--a-mute)]" aria-hidden="true">
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2 leading-none" style={{ top: `${(y(t) / H) * 100}%` }}>
               {t.toLocaleString("en-IN")}
@@ -153,14 +153,14 @@ export default function TrendChart({ daily }: { daily: TrendDay[] }) {
                 className="glass-panel pointer-events-none absolute top-2 z-10 flex min-w-[168px] flex-col gap-2 !rounded-xl px-4 py-3"
                 style={leftPct > 58 ? { right: `calc(${100 - leftPct}% + 12px)` } : { left: `calc(${leftPct}% + 12px)` }}
               >
-                <span className="a-kicker">{dayLabel(shown.day, true)}</span>
+                <span className="a-label">{dayLabel(shown.day, true)}</span>
                 {SERIES.map((s) => (
-                  <span key={s.key} className="flex items-center justify-between gap-5 text-sm">
+                  <span key={s.key} className="flex items-center justify-between gap-5 text-[15px]">
                     <span className="flex items-center gap-2 text-[color:var(--a-soft)]">
                       <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: s.color }} />
                       {s.name}
                     </span>
-                    <span className="font-display text-[15px] font-semibold tabular-nums text-[color:var(--a-text)]">{shown[s.key].toLocaleString("en-IN")}</span>
+                    <span className="text-[16px] font-semibold tabular-nums text-[color:var(--a-text)]">{shown[s.key].toLocaleString("en-IN")}</span>
                   </span>
                 ))}
               </div>
@@ -169,7 +169,7 @@ export default function TrendChart({ daily }: { daily: TrendDay[] }) {
         </div>
       </div>
 
-      <div className="a-mono flex justify-between pl-11 text-[11px] text-[color:var(--a-mute)]" aria-hidden="true">
+      <div className="a-num flex justify-between pl-11 text-[14px] text-[color:var(--a-mute)]" aria-hidden="true">
         {marks.map((m, i) => (
           <span key={i}>{daily[m] ? dayLabel(daily[m].day) : ""}</span>
         ))}

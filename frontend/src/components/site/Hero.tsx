@@ -13,12 +13,12 @@ export default function Hero() {
     // Below that the two stack (see .hero-full in motion.css).
     <section id="top" className="hero-dark hero-full lg:flex lg:items-center">
       <div className="hero-text relative z-10 flex flex-col gap-6 pb-6 pt-10 lg:w-[50%] lg:gap-7 lg:pb-16 lg:pt-6">
-        <p className="hero-in text-[clamp(16px,1.2vw,18px)] font-medium text-navy-100" style={step(0)}>
+        <p className="hero-in text-copy font-medium text-navy-100" style={step(0)}>
           They whisper before they shout
         </p>
-        {/* Sized so each half sits on one line from 1024px up, which keeps
-            the waitlist button on screen on a typical laptop. */}
-        <h1 className="text-hero font-display !text-cream lg:text-[clamp(50px,5.9vw,96px)]">
+        {/* Sized so each half sits on one line from 1024px up. It also follows
+            the screen height, so the buttons stay on screen on a short laptop. */}
+        <h1 className="text-hero font-display !text-cream lg:text-[clamp(48px,min(5vw,10vh),72px)]">
           <span className="hero-in block [text-wrap:balance] lg:whitespace-nowrap" style={step(1)}>
             Know your heart’s risk
           </span>{" "}
@@ -30,7 +30,7 @@ export default function Hero() {
           </span>
         </h1>
         <p
-          className="hero-in max-w-[30em] text-[clamp(17px,1.4vw,20px)] leading-[1.55] text-navy-100 [text-wrap:pretty]"
+          className="hero-in max-w-[30em] text-copy text-navy-100 [text-wrap:pretty]"
           style={step(3)}
         >
           Triksha is a personal digital twin for your heart health. A wristband senses your
@@ -54,8 +54,8 @@ export default function Hero() {
           <HeroTwin />
         </div>
 
-        <div className="absolute inset-x-0 top-1 flex flex-col items-center gap-0.5 whitespace-nowrap text-[13px] lg:left-auto lg:right-[var(--page-pad)] lg:top-[calc(var(--nav-h)+20px)] lg:items-end">
-          <span className="relative flex justify-center text-[15px] font-semibold lg:justify-end">
+        <div className="absolute inset-x-0 top-1 flex flex-col items-center gap-0.5 whitespace-nowrap text-note lg:left-auto lg:right-[var(--page-pad)] lg:top-[calc(var(--nav-h)+20px)] lg:items-end">
+          <span className="relative flex justify-center text-label font-semibold lg:justify-end">
             <span className="sig-calm text-[#8ce0ad]">Within your normal</span>
             <span className="sig-drift absolute inset-x-0 top-0 text-center text-[#ffb866] lg:text-right">
               Drifting
@@ -69,7 +69,7 @@ export default function Hero() {
 
       {/* Where Triksha stands, said plainly on the first screen. */}
       <p
-        className="hero-in hero-note relative z-10 pb-10 text-sm leading-relaxed text-navy-200 lg:absolute lg:bottom-10 lg:left-0 lg:pb-0"
+        className="hero-in hero-note relative z-10 pb-10 text-note text-navy-200 lg:absolute lg:bottom-10 lg:left-0 lg:pb-0"
         style={step(5)}
       >
         In development. First hospital pilot being planned. <br className="hidden lg:block" />

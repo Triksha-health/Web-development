@@ -20,14 +20,14 @@ function Footer() {
               loading="lazy"
               className="h-[84px] w-auto self-start lg:h-[100px]"
             />
-            <p className="max-w-[11em] font-display text-[clamp(26px,2.5vw,36px)] font-medium leading-[1.08] tracking-[-0.032em] text-cream">
+            <p className="max-w-[11em] font-display text-subheading text-cream [text-wrap:balance]">
               Predict cardiac risk, before symptoms.
             </p>
           </div>
 
-          <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex flex-col gap-3 text-[15px]">
-            <span className="text-[15px] font-semibold text-cream">Contact</span>
+          <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-[repeat(4,auto)]">
+          <div className="flex flex-col gap-3 text-label">
+            <span className="text-label font-semibold text-cream">Contact</span>
             <a href="mailto:yashwanth@trikshahealth.com" className={linkClass}>
               yashwanth@trikshahealth.com
             </a>
@@ -36,8 +36,8 @@ function Footer() {
             </a>
           </div>
 
-          <div className="flex flex-col gap-3 text-[15px]">
-            <span className="text-[15px] font-semibold text-cream">Learn</span>
+          <div className="flex flex-col gap-3 text-label">
+            <span className="text-label font-semibold text-cream">Learn</span>
             {GUIDES.map((g) => (
               <Link key={g.path} to={g.path} className={linkClass}>
                 {g.label}
@@ -45,8 +45,8 @@ function Footer() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 text-[15px]">
-            <span className="text-[15px] font-semibold text-cream">Company</span>
+          <div className="flex flex-col gap-3 text-label">
+            <span className="text-label font-semibold text-cream">Company</span>
             <Link to="/#about" className={linkClass}>
               About
             </Link>
@@ -61,8 +61,8 @@ function Footer() {
             </a>
           </div>
 
-          <div className="flex flex-col gap-3 text-[15px]">
-            <span className="text-[15px] font-semibold text-cream">Legal</span>
+          <div className="flex flex-col gap-3 text-label">
+            <span className="text-label font-semibold text-cream">Legal</span>
             <Link to="/privacy" className={linkClass}>
               Privacy policy
             </Link>
@@ -73,7 +73,7 @@ function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 text-[13px] leading-relaxed text-navy-200 lg:flex-row lg:items-end lg:justify-between lg:gap-16 [&>p:first-child]:max-w-[52em]">
+        <div className="flex flex-col gap-2.5 text-note text-navy-200 lg:flex-row lg:items-end lg:justify-between lg:gap-16 [&>p:first-child]:max-w-[52em]">
           <p>
             Triksha is in development and is not a certified medical device. It does not
             diagnose, treat or prevent any disease. In an emergency, call 112.

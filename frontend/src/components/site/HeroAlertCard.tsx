@@ -26,17 +26,17 @@ export default function HeroAlertCard({ className = "" }: { className?: string }
           <path d="M2 2 12 12M12 2 2 12" />
         </svg>
       </button>
-      <p className="flex flex-col pr-10 text-[13px] leading-[1.45]">
+      <p className="flex flex-col pr-10 text-note">
         <span className="font-semibold text-[#ffb866]">Twin noticed a drift</span>
         <span className="text-navy-100">Illustrative</span>
       </p>
-      <p className="mt-3 font-display text-[22px] font-medium leading-[1.15] tracking-[-0.02em]">
+      <p className="mt-3 font-display text-minor [text-wrap:balance]">
         Your stress and sleep have shifted over 14 days.
       </p>
-      <p className="mt-2.5 text-[15px] leading-[1.5] text-navy-100">
+      <p className="mt-2.5 text-label text-navy-100">
         Resting heart rate up 5 bpm. Deep sleep down. Worth a check-in with your doctor.
       </p>
-      <p className="mt-4 border-t border-white/10 pt-3.5 text-[13px] font-semibold text-accent-300">
+      <p className="mt-4 border-t border-white/10 pt-3.5 text-note font-semibold text-accent-300">
         Report ready for your cardiologist
       </p>
     </div>

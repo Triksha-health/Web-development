@@ -22,8 +22,8 @@ export default function Faq() {
             className="faq-ask group mt-2 flex items-center justify-between gap-6 rounded-[22px] border border-line-strong px-6 py-5 text-ink-900"
           >
             <span className="flex flex-col">
-              <span className="text-[14px] text-muted">Something else on your mind?</span>
-              <span className="font-display text-[24px] font-medium tracking-[-0.025em]">Write to us</span>
+              <span className="text-note text-muted">Something else on your mind?</span>
+              <span className="font-display text-minor">Write to us</span>
             </span>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="faq-arrow h-6 w-6 flex-none" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
@@ -34,7 +34,7 @@ export default function Faq() {
         <div className="flex flex-col border-t border-line-strong">
           {FAQS.map((f, i) => (
             <details key={f.q} open={i === 0} data-reveal style={step(i)} className="faq border-b border-line-strong">
-              <summary className="flex items-center justify-between gap-6 py-7 font-display text-[clamp(22px,2.1vw,31px)] font-medium leading-[1.15] tracking-[-0.028em] transition-colors lg:py-8">
+              <summary className="flex items-center justify-between gap-6 py-7 font-display text-minor transition-colors [text-wrap:balance] lg:py-8">
                 {f.q}
                 <span aria-hidden="true" className="faq-toggle flex h-11 w-11 flex-none items-center justify-center rounded-full border border-line-strong">
                   <svg viewBox="0 0 16 16" className="faq-plus h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -42,7 +42,7 @@ export default function Faq() {
                   </svg>
                 </span>
               </summary>
-              <p className="mb-8 max-w-[38em] text-[clamp(17px,1.25vw,19px)] leading-[1.6] text-body">
+              <p className="mb-8 max-w-[38em] text-copy text-body">
                 {f.a}
                 {f.link && (
                   <>

@@ -96,7 +96,7 @@ const sections: GuideSection[] = [
   {
     id: "triksha",
     title: "What Triksha’s twin is made from",
-    figure: <TwinPicture step={2} alt="A figure made of dots with a glowing heart, and small report pages gathering around it" />,
+    figure: <TwinPicture picture="twin-records" alt="A human figure with a glowing heart, and small report pages gathering around it" />,
     body: (
       <>
         <ul>

@@ -87,7 +87,7 @@ export default function SensorStage() {
         </div>
       )}
       {live && (
-        <p className="pointer-events-none absolute inset-x-6 bottom-5 text-center text-[13px] text-navy-100">
+        <p className="pointer-events-none absolute inset-x-6 bottom-5 text-center text-note text-navy-100">
           <span className="hidden lg:inline">Move the cursor over the boards to turn them</span>
           <span className="lg:hidden">Drag to turn the boards</span>
         </p>

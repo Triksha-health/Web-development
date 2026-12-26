@@ -21,28 +21,28 @@ function SampleTable() {
   return (
     <figure className="flex flex-col gap-3">
       <div className="panel px-[clamp(16px,3vw,36px)] py-3">
-        <table className="w-full border-collapse text-left text-[13px] leading-[1.35] sm:text-[16px]">
+        <table className="w-full border-collapse text-left text-[14px] leading-[1.35] min-[400px]:text-note sm:text-[16px]">
           <thead>
-            <tr className="align-bottom text-[13px] text-muted sm:text-[14px]">
-              <th scope="col" className="py-3 pr-2 sm:pr-4 font-normal">Signal</th>
-              <th scope="col" className="py-3 pr-2 sm:pr-4 text-right font-normal">Usual (days 1 to 17)</th>
-              <th scope="col" className="py-3 pr-2 sm:pr-4 text-right font-normal">Last 14 days</th>
+            <tr className="align-bottom text-muted sm:text-note">
+              <th scope="col" className="py-3 pr-3 sm:pr-4 font-normal">Signal</th>
+              <th scope="col" className="py-3 pr-3 sm:pr-4 text-right font-normal [text-wrap:balance]">Usual (days 1 to&nbsp;17)</th>
+              <th scope="col" className="py-3 pr-3 sm:pr-4 text-right font-normal">Last 14 days</th>
               <th scope="col" className="py-3 text-right font-normal">Change</th>
             </tr>
           </thead>
           <tbody>
             {SAMPLE.map(([signal, usual, recent, change]) => (
               <tr key={signal} className="border-t border-line text-body">
-                <th scope="row" className="py-3 pr-2 sm:pr-4 font-medium text-ink-900">{signal}</th>
-                <td className="whitespace-nowrap py-3 pr-2 sm:pr-4 text-right tabular-nums">{usual}</td>
-                <td className="whitespace-nowrap py-3 pr-2 sm:pr-4 text-right tabular-nums">{recent}</td>
-                <td className="whitespace-nowrap py-3 text-right font-medium tabular-nums text-ink-900">{change}</td>
+                <th scope="row" className="py-3 pr-3 sm:pr-4 font-medium text-ink-900">{signal}</th>
+                <td className="min-[375px]:whitespace-nowrap py-3 pr-3 sm:pr-4 text-right tabular-nums">{usual}</td>
+                <td className="min-[375px]:whitespace-nowrap py-3 pr-3 sm:pr-4 text-right tabular-nums">{recent}</td>
+                <td className="min-[375px]:whitespace-nowrap py-3 text-right font-medium tabular-nums text-ink-900">{change}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <figcaption className="text-sm text-muted">
+      <figcaption className="text-note text-muted">
         The signals in the sample summary. Example data, not a real patient and not a diagnosis.
       </figcaption>
     </figure>
@@ -192,7 +192,7 @@ const sections: GuideSection[] = [
         className="stage flex flex-col gap-8 px-[clamp(24px,4.4vw,60px)] py-[clamp(36px,4.4vw,60px)] text-cream"
         style={{ "--glow-x": "12%" } as CSSProperties}
       >
-        <p className="font-display text-[clamp(26px,2.6vw,38px)] font-medium leading-[1.08] tracking-[-0.032em]">
+        <p className="font-display text-subheading">
           Tell us about your hospital or practice.
         </p>
         <PilotForm />
