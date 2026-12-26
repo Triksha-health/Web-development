@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { API_BASE } from "../lib/api";
+import { API_BASE, wasSaved } from "../lib/api";
 
 type Status = "idle" | "working" | "done" | "error";
 
@@ -27,7 +27,7 @@ export default function UnsubscribePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      setStatus(res.ok ? "done" : "error");
+      setStatus((await wasSaved(res)) ? "done" : "error");
     } catch {
       setStatus("error");
     }

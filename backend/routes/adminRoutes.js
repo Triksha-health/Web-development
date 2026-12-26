@@ -21,8 +21,22 @@ const loginLimiter = rateLimit({
   message: { message: 'Too many sign-in attempts. Please try again later.' },
 });
 
+// The limit above is per address, so someone with many addresses could keep
+// guessing. This one counts every wrong password together, wherever it comes
+// from. While it is reached nobody new can sign in for up to an hour, but
+// anyone already signed in stays signed in.
+const loginLimiterOverall = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 100,
+  standardHeaders: false,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: () => 'everyone',
+  message: { message: 'Too many sign-in attempts. Please try again later.' },
+});
+
 // Signing in is the only admin route open to everyone.
-router.post("/login", loginLimiter, adminController.adminLogin);
+router.post("/login", loginLimiter, loginLimiterOverall, adminController.adminLogin);
 
 // Everything below this line needs a valid admin token (sent as
 // "Authorization: Bearer <token>", the token returned by /login). Without

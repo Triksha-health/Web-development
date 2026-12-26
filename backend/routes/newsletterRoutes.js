@@ -4,11 +4,13 @@ const rateLimit = require('express-rate-limit');
 const { clientKey } = require('../utils/clientKey');
 const { subscribeToNewsletter, unsubscribe } = require('../controllers/newsletterController');
 
-// A person signs up once. This stops a script from flooding the list (and,
-// through the confirmation email, other people's inboxes).
+// A person signs up once, but a hospital, an event or a mobile network can put
+// many people behind one address, so this leaves room for them. It stops a
+// script from flooding the list. (Nobody can be emailed twice: each address is
+// accepted once, see newsletterController.js.)
 const signupLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 10,
+  limit: 40,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: clientKey,

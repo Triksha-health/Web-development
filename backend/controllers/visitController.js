@@ -1,5 +1,6 @@
 const Visit = require('../models/Visit');
 const Newsletter = require('../models/Newsletter');
+const { clientIp } = require('../utils/clientKey');
 const { dayOf, daysBefore, visitorCode, isBot, deviceOf, cleanPath, cleanCampaign, sourceOf, summarise } = require('../utils/visitStats');
 
 const RANGES = [7, 30, 90];
@@ -18,7 +19,9 @@ exports.recordVisit = async (req, res) => {
     const day = dayOf();
     await Visit.create({
       day,
-      visitor: visitorCode({ ip: req.ip, userAgent, day, secret: process.env.JWT_SECRET }),
+      // Without the port: Azure adds one that changes with every connection,
+      // which would count one person as several.
+      visitor: visitorCode({ ip: clientIp(req), userAgent, day, secret: process.env.JWT_SECRET }),
       path,
       source: sourceOf({ referrer: req.body.referrer, utmSource: req.body.utmSource }),
       campaign: cleanCampaign(req.body.utmCampaign),

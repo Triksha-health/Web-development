@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { API_BASE } from "../../lib/api";
+import { API_BASE, isPlainEmail, wasSaved } from "../../lib/api";
 import { track } from "../../lib/analytics";
 
 type Status = { kind: "idle" } | { kind: "ok" } | { kind: "err"; msg: string };
@@ -29,7 +29,7 @@ export default function PilotForm() {
     const email = form.email.trim();
     const message = form.message.trim();
     if (!name) return setStatus({ kind: "err", msg: "Please enter your name." });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isPlainEmail(email)) {
       return setStatus({ kind: "err", msg: "Please enter a valid email address." });
     }
     if (!message) return setStatus({ kind: "err", msg: "Please add a short message." });
@@ -49,7 +49,7 @@ export default function PilotForm() {
           website: form.website,
         }),
       });
-      if (res.ok) {
+      if (await wasSaved(res)) {
         setStatus({ kind: "ok" });
         setForm({ name: "", email: "", organisation: "", message: "", website: "" });
         track("pilot_enquiry");

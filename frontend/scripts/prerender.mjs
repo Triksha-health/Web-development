@@ -17,6 +17,7 @@
  *
  * Each prerendered page also gets its structured data (JSON-LD) in the head.
  */
+import { createHash } from "node:crypto";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -25,7 +26,24 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const ssrDir = join(root, "dist-ssr");
 
+// On Netlify, stop when the backend's address is missing. Without it the site
+// would go live with forms that save nothing.
+if (process.env.NETLIFY && !/^https:\/\//.test(process.env.VITE_API_URL ?? "")) {
+  throw new Error("VITE_API_URL is not set in Netlify, so the forms would not work. See DEPLOYMENT.md.");
+}
+
 const template = readFileSync(join(dist, "index.html"), "utf8");
+
+// netlify.toml lets the browser run only our own script files, plus the small
+// scripts written inside index.html, each named there by its fingerprint. If
+// one of those is edited, its fingerprint changes and browsers would block it.
+const netlifyToml = readFileSync(join(root, "netlify.toml"), "utf8");
+for (const [, code] of template.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  const print = `sha256-${createHash("sha256").update(code.replace(/\r\n/g, "\n")).digest("base64")}`;
+  if (!netlifyToml.includes(`'${print}'`)) {
+    throw new Error(`prerender: a script inside index.html changed. Put '${print}' in script-src in netlify.toml.`);
+  }
+}
 const ROOT_TAG = '<div id="root"></div>';
 if (!template.includes(ROOT_TAG)) {
   throw new Error(`prerender: could not find ${ROOT_TAG} in dist/index.html`);

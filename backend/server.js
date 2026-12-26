@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
 const { clientKey } = require('./utils/clientKey');
 const adminAuth = require('./utils/adminAuth');
+const mailer = require('./utils/mailer');
 
 // DB connection
 const connectDB = require('./config/db');
@@ -26,6 +27,11 @@ const isProd = process.env.NODE_ENV === 'production';
 // The public site keeps working without these, but team sign-in is refused.
 if (!adminAuth.isConfigured()) {
   console.error('⚠️ ADMIN_EMAIL, ADMIN_PASSWORD or JWT_SECRET is not set. Team sign-in is switched off.');
+} else if (process.env.ADMIN_PASSWORD.length < 14) {
+  console.error('⚠️ ADMIN_PASSWORD is short and could be guessed. Use a random one of 14 characters or more.');
+}
+if (mailer.isConfigured() && !process.env.TEAM_INBOX_EMAIL && !process.env.REPLY_TO_EMAIL) {
+  console.error('⚠️ TEAM_INBOX_EMAIL is not set. Contact form messages are emailed to the sending address, which may not be read.');
 }
 
 // Behind Azure's proxy: needed for correct client IPs (rate limiting).
@@ -43,21 +49,21 @@ app.use(
 // CORS config: localhost origins only outside production.
 const allowedOrigins = [
   "https://trikshahealth.com",
+  "https://www.trikshahealth.com",
   ...(isProd ? [] : ["http://localhost:5173", "http://localhost:5174"]),
 ];
 
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      // Not on the list: answer without the CORS headers, so the browser blocks it.
-      callback(null, false);
-    }
-  },
-  credentials: true,
-}));
-app.options("*", cors());
+// Browsers say which website a request comes from. Refuse the ones that are not
+// ours, so another site cannot use its visitors to fill in our forms. Requests
+// that name no website (mail apps using the one-click unsubscribe) pass.
+app.use((req, res, next) => {
+  const { origin } = req.headers;
+  if (origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ success: false, message: 'Not allowed' });
+  }
+  next();
+});
+app.use(cors({ origin: allowedOrigins }));
 
 // Body parser
 app.use(express.json());

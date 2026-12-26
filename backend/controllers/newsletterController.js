@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const Newsletter = require('../models/Newsletter');
 const { sendMail } = require('../utils/mailer');
 const { sourceOf, cleanCampaign } = require('../utils/visitStats');
+const { cleanEmail } = require('../utils/email');
 
 // Sent once, when someone joins. Plain text, no claims, and a way out.
 const CONFIRMATION_SUBJECT = "You're on the Triksha waitlist";
@@ -25,18 +26,23 @@ const confirmationText = (leaveUrl) => [
 ].join('\n');
 
 const AUDIENCES = ['self', 'family', 'clinician'];
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 exports.subscribeToNewsletter = async (req, res) => {
-  const rawEmail = req.body && req.body.email;
-  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+  const body = req.body || {};
 
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+  // "website" is a hidden field real visitors never see or fill in. Automated
+  // form-fillers do. Answer as if it worked, and keep nothing.
+  if (typeof body.website === 'string' && body.website.trim()) {
+    return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
+  }
+
+  const email = cleanEmail(body.email);
+  if (!email) {
     return res.status(400).json({ success: false, message: 'Invalid email address' });
   }
 
   // Ignore anything that isn't one of the known options rather than failing the signup.
-  const joiningFor = AUDIENCES.includes(req.body.joiningFor) ? req.body.joiningFor : undefined;
+  const joiningFor = AUDIENCES.includes(body.joiningFor) ? body.joiningFor : undefined;
 
   try {
     // Same answer whether or not the address is already on the list, so
@@ -53,8 +59,8 @@ exports.subscribeToNewsletter = async (req, res) => {
       joiningFor,
       unsubscribeToken,
       // Site name and campaign tag only, never the full address of the page they came from.
-      source: sourceOf({ referrer: req.body.referrer, utmSource: req.body.utmSource }),
-      campaign: cleanCampaign(req.body.utmCampaign),
+      source: sourceOf({ referrer: body.referrer, utmSource: body.utmSource }),
+      campaign: cleanCampaign(body.utmCampaign),
     });
 
     const leaveUrl = `${SITE_URL}/unsubscribe?t=${unsubscribeToken}`;
@@ -77,7 +83,7 @@ exports.subscribeToNewsletter = async (req, res) => {
     if (err && err.code === 11000) {
       return res.status(200).json({ success: true, message: 'Subscribed successfully!' });
     }
-    console.error('Subscription error:', err);
+    console.error('Subscription error:', err && err.message);
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };

@@ -2,6 +2,25 @@
   publish = "dist"
   command = "npm run build"
 
+[build.environment]
+  NODE_VERSION = "24"
+
+# Protection for every page. Content-Security-Policy lists what the browser may
+# load: only our own scripts, and the two optional visitor counters named in
+# src/lib/analytics.ts. The 'sha256-...' entry is the fingerprint of the small
+# script inside index.html; the build stops and prints the new one if that
+# script is edited. frame-ancestors and X-Frame-Options stop other sites from
+# showing our pages inside theirs.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-sSOoL/7wIvvOzBSg3ShioXWiOjQgSGoEQq+iES5QvbY=' https://cloud.umami.is https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000"
+
 # Search engines must never list the team pages or the bare app shell.
 [[headers]]
   for = "/admin/*"

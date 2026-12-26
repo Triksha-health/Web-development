@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { API_BASE } from "../../lib/api";
+import { API_BASE, isPlainEmail, wasSaved } from "../../lib/api";
 import { track } from "../../lib/analytics";
 import { visitOrigin } from "../../lib/visits";
 import EndingMark from "./EndingMark";
@@ -16,13 +16,14 @@ type Status = { kind: "idle" } | { kind: "ok"; msg: string } | { kind: "err"; ms
 export default function Waitlist() {
   const [email, setEmail] = useState("");
   const [joiningFor, setJoiningFor] = useState("self");
+  const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const value = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (!isPlainEmail(value)) {
       setStatus({ kind: "err", msg: "Please enter a valid email address." });
       return;
     }
@@ -34,17 +35,20 @@ export default function Waitlist() {
       const res = await fetch(`${API_BASE}/api/newsletter/newsletter/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value, joiningFor, ...visitOrigin() }),
+        body: JSON.stringify({ email: value, joiningFor, website, ...visitOrigin() }),
       });
-      if (res.ok) {
+      if (await wasSaved(res)) {
         setStatus({
           kind: "ok",
           msg: "You’re on the list. We’ll email you once, when Triksha is ready for you.",
         });
         setEmail("");
         track("waitlist_submit", { joiningFor });
-      } else if (res.status === 409) {
-        setStatus({ kind: "ok", msg: "You’re already on the list. We’ll be in touch." });
+      } else if (res.status === 429) {
+        setStatus({
+          kind: "err",
+          msg: "Many people on your network have just joined, so we could not add you yet. Please try again in an hour, or on mobile data.",
+        });
       } else {
         setStatus({ kind: "err", msg: "We couldn’t add you just now. Please try again." });
       }
@@ -121,6 +125,24 @@ export default function Waitlist() {
               ))}
             </div>
           </fieldset>
+          {/* Not for people: hidden from sight and from screen readers. Automated
+              form-fillers complete it, which is how the server spots them. */}
+          <div
+            aria-hidden="true"
+            // Styled here, not with utility classes, so it stays hidden even if the
+            // stylesheet is out of date or fails to load.
+            style={{ position: "absolute", left: "-9999px", top: "auto", width: 1, height: 1, overflow: "hidden", opacity: 0 }}
+          >
+            <label htmlFor="wl-website">Website</label>
+            <input
+              id="wl-website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
           <button
             type="submit"
             disabled={loading}

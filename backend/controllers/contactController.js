@@ -1,10 +1,7 @@
 const Contact = require('../models/Contact');
 const { sendMail, teamInbox } = require('../utils/mailer');
+const { cleanEmail } = require('../utils/email');
 
-// Plain address characters only. In particular no "?", "&" or "%": the
-// dashboard turns this address into a reply link, and those characters
-// could add hidden recipients or text to the reply.
-const EMAIL_RE = /^[a-z0-9._+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const TOPICS = ['pilot', 'general'];
 
 const clean = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
@@ -23,13 +20,13 @@ exports.submitContactForm = async (req, res) => {
   }
 
   const name = clean(body.name, 120);
-  const email = clean(body.email, 254).toLowerCase();
+  const email = cleanEmail(body.email);
   const organisation = clean(body.organisation, 160);
   const message = clean(body.message, 4000);
   const topic = TOPICS.includes(body.topic) ? body.topic : 'general';
 
   if (!name) return res.status(400).json({ success: false, message: 'Please enter your name' });
-  if (!EMAIL_RE.test(email)) {
+  if (!email) {
     return res.status(400).json({ success: false, message: 'Invalid email address' });
   }
   if (!message) return res.status(400).json({ success: false, message: 'Please enter a message' });
