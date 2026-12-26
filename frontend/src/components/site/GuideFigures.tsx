@@ -51,7 +51,7 @@ export function HealthBookScreen() {
 
 export function TwinPicture({ picture, alt }: { picture: "twin-records" | "twin-step-3"; alt: string }) {
   return (
-    <Figure caption="Digital twin, illustration.">
+    <Figure caption="Digital twin.">
       <div className="stage flex justify-center px-6 py-[4%]" style={{ "--glow-x": "50%" } as CSSProperties}>
         <img
           src={`/img/${picture}.webp`}
@@ -68,7 +68,7 @@ export function TwinPicture({ picture, alt }: { picture: "twin-records" | "twin-
 
 export function DriftPicture() {
   return (
-    <Figure caption="An example of drift. The numbers are examples, not real patient data.">
+    <Figure caption="An example of an early signal. The numbers are examples, not real patient data.">
       <div className="stage px-[clamp(18px,3.4vw,44px)] pb-7 pt-7 text-cream lg:pb-9 lg:pt-9">
         <p className="mb-9 text-note text-navy-100">Resting heart rate, beats a minute</p>
         <div className="drift-area">
@@ -94,7 +94,7 @@ export function SummarySheet() {
           src="/img/summary-sample-900.webp"
           srcSet="/img/summary-sample-900.webp 900w, /img/summary-sample-1800.webp 1800w"
           sizes={SIZES}
-          alt="Sample one-page Triksha cardiac drift summary, with three signal charts, a table of signals and a timeline"
+          alt="Sample one-page Triksha cardiac change summary, with three signal charts, a table of signals and a timeline"
           width={1800}
           height={2547}
           loading="lazy"

@@ -56,9 +56,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          The alerts, charts, summaries and numbers shown on this website are illustrations with
-          example data. They are not real patient data, and they do not show how well Triksha
-          performs.
+          The alerts, charts, summaries and numbers shown on this website are examples. They are
+          not real patient data, and they do not show how well Triksha performs.
         </p>
         <p>
           We also describe things we are still building. Features, designs and dates can change,

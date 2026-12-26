@@ -26,10 +26,7 @@ export default function HeroAlertCard({ className = "" }: { className?: string }
           <path d="M2 2 12 12M12 2 2 12" />
         </svg>
       </button>
-      <p className="flex flex-col pr-10 text-note">
-        <span className="font-semibold text-[#ffb866]">Twin noticed a drift</span>
-        <span className="text-navy-100">Illustrative</span>
-      </p>
+      <p className="pr-10 text-note font-semibold text-[#ffb866]">Twin noticed an early signal</p>
       <p className="mt-3 font-display text-minor [text-wrap:balance]">
         Your stress and sleep have shifted over 14 days.
       </p>

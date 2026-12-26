@@ -12,7 +12,7 @@ const SUPPORTERS: { name: string; kind: string; logo: string; lines: [string, st
     name: "Microsoft for Startups",
     kind: "Programme member",
     logo: "/img/microsoft-logo.svg",
-    lines: ["Cloud credits and tools for early-stage startups.", "The Triksha backend runs on Microsoft Azure."],
+    lines: ["Cloud credits and tools for early-stage startups.", "Triksha’s servers run on Microsoft Azure."],
   },
   {
     name: "Claude for Startups",
@@ -46,9 +46,9 @@ export default function About() {
               read in time?
             </p>
             <p className="lede" data-reveal style={step(2)}>
-              We started with the heart because heart disease so often arrives without any
-              warning at all, and because the families left behind are the ones most ready to
-              listen to an early one.
+              We started with the heart because the early signs of heart disease are so easy to
+              miss, and because the families left behind are the ones most ready to listen for
+              them.
             </p>
           </div>
         </div>

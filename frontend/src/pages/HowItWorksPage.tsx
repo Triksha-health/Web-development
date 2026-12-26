@@ -12,9 +12,9 @@ const sections: GuideSection[] = [
     body: (
       <>
         <p>
-          Fitness wearables count steps and beats. Triksha learns what normal looks like for
-          you, then notices when you start moving away from it. It does this in three steps: it
-          senses you, it remembers you, and it simulates you.
+          Triksha learns what normal looks like for you, then notices when you start moving away
+          from it. It does this in three steps: it senses you, it remembers you, and it simulates
+          you.
         </p>
       </>
     ),
@@ -25,7 +25,12 @@ const sections: GuideSection[] = [
     figure: <SensorPhoto />,
     body: (
       <>
-        <p>The wristband measures five things, quietly, all day:</p>
+        <p>
+          The wristband has no screen, so there is nothing to check. It quietly reads two kinds of
+          data, all day: physiological data from your body, and environmental data from the world
+          around you.
+        </p>
+        <p>From your body, it reads five things:</p>
         <ul>
           <li>
             <strong>Heart rate:</strong> how many times your heart beats in a minute. The resting
@@ -46,6 +51,25 @@ const sections: GuideSection[] = [
             fast heart on the stairs is expected, a fast heart at rest is not.
           </li>
         </ul>
+        <p>From the world around you, it reads three things:</p>
+        <ul>
+          <li>
+            <strong>Temperature:</strong> how hot or cold your surroundings are.
+          </li>
+          <li>
+            <strong>Sound:</strong> how loud it is around you.
+          </li>
+          <li>
+            <strong>Air quality:</strong> the air quality index (AQI) where you are.
+          </li>
+        </ul>
+        <p>
+          These help explain the readings from your body: a hot room can raise your heart rate too.
+        </p>
+        <p>
+          <strong>Sleep and stress</strong> are not measured directly. Triksha works them out from
+          the band’s readings.
+        </p>
         <p>
           The band is only the data layer. It collects; it does not judge. The first version of
           the sensor has been designed, fabricated and assembled in-house, and tested.
@@ -79,9 +103,13 @@ const sections: GuideSection[] = [
       <>
         <p>
           The twin is a model built from your daily signals and your medical history. When
-          something drifts, it looks for the cause and where it could lead, then tells you in
+          something changes, it looks for the cause and where it could lead, then tells you in
           plain language, and why. For the idea behind it, read{" "}
           <Link to="/cardiac-digital-twin">What is a cardiac digital twin?</Link>
+        </p>
+        <p>
+          The twin is self-adaptive. It is never fixed: every new reading and every new report
+          updates it, so it keeps changing as you do.
         </p>
       </>
     ),
@@ -98,8 +126,9 @@ const sections: GuideSection[] = [
           <li>What to do next.</li>
         </ol>
         <p>
-          You decide who else sees it: your family, your cardiologist, or both. For a doctor,
-          the same change can be shared as a one-page summary with the supporting signals.
+          You decide who else sees it: your family, your cardiologist, or both. If you add your
+          doctor to your alerts, each alert sends them a one-page PDF with the supporting signals.
+          If you do not, you can still share a summary yourself.
         </p>
         <p>
           We tune Triksha to avoid false alarms. An alert you learn to ignore is worse than no
@@ -171,7 +200,7 @@ const sections: GuideSection[] = [
             <strong>Health Book:</strong> working.
           </li>
           <li>
-            <strong>Drift detection engine:</strong> in development.
+            <strong>Early signal engine:</strong> in development.
           </li>
           <li>
             <strong>Twin simulation:</strong> in development.
@@ -213,10 +242,10 @@ export default function HowItWorksPage() {
       kicker="Product"
       intro="The three parts of Triksha, what each one does, and what is built today."
       inShort={[
-        "A wristband reads heart rate, heart-rate variability, breathing, temperature and movement every day.",
+        "A wristband with no screen reads physiological data from your body, and environmental data from around you, every day.",
         "The Health Book keeps your lab reports and records as one history.",
-        "A digital twin, built from both, flags drift from your own normal and shows the evidence.",
-        "The sensor and Health Book exist today. Drift detection and the twin simulation are in development.",
+        "A digital twin, built from both, flags changes from your own normal and shows the evidence.",
+        "The sensor and Health Book exist today. The early signal engine and the twin simulation are in development.",
       ]}
       sections={sections}
     />

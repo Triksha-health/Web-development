@@ -20,7 +20,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/": {
     title: "Triksha: a digital twin for your heart health",
     description:
-      "Triksha is a personal digital twin for heart health. A wristband reads your body every day and flags early drift from your own normal. In development. Join the waitlist.",
+      "Triksha is a self-adaptive digital twin for heart health. A wristband reads your body every day and flags early changes from your own normal. In development. Join the waitlist.",
   },
   "/privacy": {
     title: "Privacy policy | Triksha",
@@ -77,9 +77,9 @@ export function structuredData(route: string): object | null {
     legalName: "VTY Triksha Health Tech Pvt Ltd",
     url: SITE_URL + "/",
     logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-touch-icon.png` },
-    image: `${SITE_URL}/og-image.jpg?v=2`,
+    image: `${SITE_URL}/og-image.jpg?v=3`,
     description:
-      "Triksha is building a personal digital twin for heart health: a wristband that reads the body every day, a Health Book that keeps every report, and a model that flags early drift from a person’s own normal. In development; not a certified medical device.",
+      "Triksha is building a self-adaptive digital twin for heart health: a wristband that reads the body every day, a Health Book that keeps every report, and a model that flags early changes from a person’s own normal. In development; not a certified medical device.",
     address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500072", addressCountry: "IN" },
     foundingDate: "2024-11-04",
     // Official profiles on other sites.
@@ -162,7 +162,7 @@ export function structuredData(route: string): object | null {
         datePublished: `${guide.published}T09:00:00+05:30`,
         dateModified: `${guide.updated}T09:00:00+05:30`,
         inLanguage: "en-IN",
-        image: `${SITE_URL}/og-image.jpg?v=2`,
+        image: `${SITE_URL}/og-image.jpg?v=3`,
         author: { "@id": id("organization") },
         publisher: { "@id": id("organization") },
         mainEntityOfPage: { "@id": `${url}#webpage` },

@@ -79,8 +79,7 @@ export default function Waitlist() {
           </h2>
         </div>
         <p className="lede mt-6 [text-wrap:balance]" data-reveal>
-          Join the waitlist for family plans. No spam, just one email when Triksha is ready for
-          you.
+          Join the waitlist for Triksha. No spam, just one email when it is ready for you.
         </p>
 
         <form

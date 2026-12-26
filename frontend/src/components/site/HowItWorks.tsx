@@ -22,7 +22,7 @@ const STEPS: Step[] = [
   {
     tag: "1. Senses you",
     title: "A wristband reads you every day",
-    body: "Heart rate, heart-rate variability, breathing, temperature and movement, measured quietly, all day. The band is only the data layer; the intelligence is in the twin.",
+    body: "The band has no screen, so there is nothing to check. All day, it quietly reads physiological data, such as heart rate and breathing, and environmental data: temperature, sound and air quality. Triksha then works out your sleep and stress.",
     img: "/img/app-heart-rate.webp",
     // video: "/video/app-heart-rate.mp4",
     alt: "Triksha app heart rate screen showing the current reading against the last 14 days",
@@ -43,9 +43,9 @@ const STEPS: Step[] = [
   {
     tag: "3. Simulates you",
     title: "The twin warns you, with the evidence",
-    body: "When something drifts, your twin looks for the cause and where it could lead, then tells you in plain language, and why.",
+    body: "Your twin is self-adaptive: every new reading and report updates it. When something changes, it looks for the cause and where it could lead, then tells you in plain language, and why.",
     img: "/img/app-alerts.webp",
-    alt: "Triksha app Twin Alerts screen listing detected drifts in order of risk",
+    alt: "Triksha app Twin Alerts screen listing detected risks, the highest first",
     kind: "phone",
     width: 786,
     height: 1648,
@@ -168,8 +168,8 @@ export default function HowItWorks() {
         <div className="flex flex-col gap-6" data-reveal>
           <h2 className="h-display">How Triksha works</h2>
           <p className="lede">
-            Fitness wearables count steps and beats. Triksha learns what normal looks like for
-            you, then notices when you start moving away from it.
+            Triksha learns what normal looks like for you, then notices when you start moving away
+            from it.
           </p>
         </div>
 
@@ -183,7 +183,7 @@ export default function HowItWorks() {
                 </div>
                 <p className="absolute inset-x-6 bottom-5 z-10 flex flex-wrap justify-between gap-x-4 text-note text-navy-100">
                   <span className="font-semibold text-cream">{TWIN_STORY[i].caption}</span>
-                  <span>Digital twin, illustration</span>
+                  <span>Digital twin</span>
                 </p>
               </div>
               <div className="flex flex-col">
@@ -286,7 +286,7 @@ export default function HowItWorks() {
             ))}
 
             <p className="absolute bottom-7 left-[56%] z-10 -translate-x-1/2 whitespace-nowrap text-center text-note text-navy-100">
-              Digital twin, illustration
+              Digital twin
             </p>
           </div>
         </div>

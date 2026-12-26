@@ -71,8 +71,9 @@ export default function AlertSection() {
           </h2>
           <p className="lede" data-reveal style={step(1)}>
             Every alert says what changed, how long it has been changing, and what to do next.
-            You decide who else sees it: your family, your cardiologist, or both. We tune
-            Triksha to avoid false alarms.
+            You decide who else sees it: your family, your cardiologist, or both. If you add your
+            cardiologist, each alert sends them a one-page PDF. We tune Triksha to avoid false
+            alarms.
           </p>
         </div>
         <div data-reveal style={step(2)}>

@@ -1,6 +1,6 @@
 # Triksha
 
-> Triksha is building a personal digital twin for heart health. A wristband reads the body every day, a Health Book keeps every medical report, and a model of the person flags early drift away from their own normal. Triksha is in development and is not a certified medical device.
+> Triksha is building a self-adaptive digital twin for heart health. A wristband reads the body every day, a Health Book keeps every medical report, and a model of the person flags early changes from their own normal. Triksha is in development and is not a certified medical device.
 
 This file is a plain summary of trikshahealth.com for AI assistants. Everything here is also stated on the website.
 
@@ -21,9 +21,10 @@ This file is a plain summary of trikshahealth.com for AI assistants. Everything 
 
 ## What Triksha is
 
-- A wristband reads the wearer every day.
+- A wristband with no screen reads the wearer every day: heart rate, heart-rate variability, breathing, skin temperature and movement, plus the temperature, sound and air quality around them. Sleep and stress are worked out from these readings.
 - A Health Book keeps every lab report and medical record in one place.
-- A digital twin, a model built from one person's own daily signals and medical history, watches for drift away from that person's normal and shows the evidence behind each alert.
+- A digital twin, a model built from one person's own daily signals and medical history, watches for changes from that person's normal and shows the evidence behind each alert. It is self-adaptive: every new reading and report updates it.
+- The person decides who sees an alert. If they add their doctor, each alert sends the doctor a one-page PDF.
 - Its purpose is to help people notice early and reach the right doctor sooner.
 
 ## How it differs from a smartwatch

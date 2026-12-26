@@ -120,7 +120,7 @@ export default function GuidePage({ guide, kicker, intro, inShort, sections: wri
             >
               <strong className="font-semibold text-status-wip">Triksha is in development.</strong>{" "}
               It is not a certified medical device and does not diagnose, treat or prevent any
-              disease. Nothing on this page is medical advice. In an emergency, call 112.
+              disease. Nothing on this page is medical advice.
             </div>
 
             <div className="flex flex-col gap-4 border-t border-line pt-8">
