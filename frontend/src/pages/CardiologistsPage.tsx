@@ -70,11 +70,12 @@ const sections: GuideSection[] = [
     body: (
       <>
         <p>
-          When a patient shares a change with you, it arrives as a one-page PDF. It is readable
-          in a minute and ready for the file. It contains:
+          When a patient shares a change with you, it arrives as a one-page PDF. If they have
+          added you to their alerts, each alert brings you one. It is readable in a minute and
+          ready for the file. It contains:
         </p>
         <ul>
-          <li>The drift itself, stated plainly.</li>
+          <li>The change itself, stated plainly.</li>
           <li>Its timeline: when it began and how it has moved.</li>
           <li>The supporting signals, with how much each one changed.</li>
           <li>Context: wear time, relevant history and how many lab reports are on file.</li>
@@ -97,7 +98,9 @@ const sections: GuideSection[] = [
         </p>
         <p>
           The signals come from a wristband that measures heart rate, heart-rate variability,
-          breathing, temperature and movement. How they are combined is described on{" "}
+          breathing, skin temperature and movement. It also reads the temperature, sound and air
+          quality around the patient. Sleep and stress are worked out from the band’s readings,
+          not measured directly. Each reading is explained on{" "}
           <Link to="/how-it-works">How Triksha works</Link>.
         </p>
         <p>
@@ -118,8 +121,8 @@ const sections: GuideSection[] = [
           together, with their consent. The patient decides who sees it.
         </p>
         <p>
-          Nothing reaches you unless the patient chooses to share it. Triksha is not a monitoring
-          service: a shared summary is information for a visit, not an emergency call. Patients are
+          Nothing reaches you unless the patient shares it or adds you to their alerts. Triksha is
+          not a monitoring service: a summary is information for a visit, not an emergency call. Patients are
           told to call 112 in an emergency.
         </p>
       </>
@@ -156,7 +159,7 @@ const sections: GuideSection[] = [
             <strong>Health Book:</strong> working.
           </li>
           <li>
-            <strong>Drift detection engine and twin simulation:</strong> in development.
+            <strong>Early signal engine and twin simulation:</strong> in development.
           </li>
           <li>
             <strong>Hospital pilot and regulatory review:</strong> next.
@@ -208,7 +211,7 @@ export default function CardiologistsPage() {
       kicker="Clinical partners"
       intro="What Triksha gives a cardiologist, what it does not claim, and how to join the first pilot."
       inShort={[
-        "You receive a one-page summary of a patient’s drift, with its timeline and the supporting signals.",
+        "You receive a one-page summary of what changed for a patient, with its timeline and the supporting signals.",
         "Every alert shows which signals moved and by how much.",
         "Triksha is in development and makes no clinical claim. It is not yet cleared by CDSCO.",
         "We are looking for hospitals and cardiologists for a first clinical pilot.",

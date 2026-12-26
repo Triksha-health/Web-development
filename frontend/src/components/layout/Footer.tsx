@@ -76,7 +76,7 @@ function Footer() {
         <div className="flex flex-col gap-2.5 text-note text-navy-200 lg:flex-row lg:items-end lg:justify-between lg:gap-16 [&>p:first-child]:max-w-[52em]">
           <p>
             Triksha is in development and is not a certified medical device. It does not
-            diagnose, treat or prevent any disease. In an emergency, call 112.
+            diagnose, treat or prevent any disease.
           </p>
           <p>© {year} VTY Triksha Health Tech Pvt Ltd</p>
         </div>

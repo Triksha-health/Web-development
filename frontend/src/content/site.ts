@@ -40,15 +40,15 @@ export interface FaqItem {
 export const FAQS: FaqItem[] = [
   {
     q: "Can I buy Triksha today?",
-    a: "Not yet. Our first hospital pilot is being planned, so that Triksha is tested with real patients before anyone pays for it. Join the waitlist and we will tell you when family plans open.",
+    a: "Not yet. Our first hospital pilot is being planned, so that Triksha is tested with real patients before anyone pays for it. Join the waitlist and we will tell you when it is ready.",
   },
   {
     q: "Is Triksha a medical device? Can it replace my doctor?",
-    a: "Triksha is in development and is not yet cleared by CDSCO. It does not diagnose or treat any condition, and it never replaces your doctor. Its job is to help you notice early and get to the right doctor sooner.",
+    a: "No to both. Triksha is in development, is not a certified medical device and is not yet cleared by CDSCO. It does not diagnose or treat any condition, and it never replaces your doctor. Its job is to help you notice early and get to the right doctor sooner.",
   },
   {
     q: "How is this different from a smartwatch?",
-    a: "Smartwatches compare you with averages and describe the present. Triksha builds a model of you from your daily signals and your medical history, and watches for drift away from your own normal.",
+    a: "Smartwatches compare you with averages and describe the present. Triksha builds a model of you from your daily signals and your medical history, and watches for changes from your own normal.",
   },
   {
     q: "Who can see my health data?",

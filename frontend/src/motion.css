@@ -101,11 +101,8 @@ html.js-motion .hero-in {
 }
 
 /* Text lines up with the page's 1440px column on very wide screens. */
-.hero-text,
-.hero-note {
-  padding-inline: max(var(--page-pad), calc((100vw - 1440px) / 2 + var(--page-pad)));
-}
 .hero-text {
+  padding-left: max(var(--page-pad), calc((100vw - 1440px) / 2 + var(--page-pad)));
   padding-right: var(--page-pad);
 }
 /* The alert that slides in: glass, so the twin stays visible behind it. */
@@ -826,8 +823,5 @@ html.js-motion [data-reveal]:not(.is-in) .signal-card {
   .hero-full .hero-text {
     gap: 18px;
     padding-top: 0;
-  }
-  .hero-full .hero-note {
-    bottom: 18px;
   }
 }

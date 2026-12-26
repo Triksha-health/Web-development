@@ -64,7 +64,7 @@ const sections: GuideSection[] = [
         </p>
         <p>
           <strong>Triksha is building the second kind.</strong> It uses no scans, and the figure
-          you see on this website is an illustration, not an image of anyone’s body.
+          you see on this website is not an image of anyone’s body.
         </p>
       </>
     ),
@@ -101,8 +101,13 @@ const sections: GuideSection[] = [
       <>
         <ul>
           <li>
-            <strong>Daily signals from a wristband:</strong> heart rate, heart-rate variability,
-            breathing, temperature and movement.
+            <strong>Daily signals from your body:</strong> heart rate, heart-rate variability,
+            breathing, skin temperature and movement, read by a wristband. Triksha works out your
+            sleep and stress from the band’s readings.
+          </li>
+          <li>
+            <strong>Daily signals from around you:</strong> temperature, sound and air quality,
+            read by the same wristband.
           </li>
           <li>
             <strong>Your medical history:</strong> the lab reports and records you add to your
@@ -114,6 +119,10 @@ const sections: GuideSection[] = [
           </li>
         </ul>
         <p>
+          The twin is self-adaptive. It is never fixed: every new reading and every new report
+          updates it, so it keeps changing as you do.
+        </p>
+        <p>
           The wristband is only the data layer. The intelligence is in the twin. You can read
           the three steps in detail on <Link to="/how-it-works">How Triksha works</Link>.
         </p>
@@ -121,13 +130,13 @@ const sections: GuideSection[] = [
     ),
   },
   {
-    id: "drift",
-    title: "What “drift” means",
+    id: "early-signal",
+    title: "What an “early signal” means",
     figure: <DriftPicture />,
     body: (
       <>
         <p>
-          Drift is a slow move away from your own normal. A resting heart rate that has crept up
+          An early signal is a slow move away from your own normal. A resting heart rate that has crept up
           over two weeks, while deep sleep has gone down, is an example of the pattern a twin is
           built to notice.
         </p>
@@ -137,7 +146,7 @@ const sections: GuideSection[] = [
           been changing, and what to do next.
         </p>
         <p>
-          Drift is not a diagnosis. It is a reason to check in with a doctor, with the evidence
+          An early signal is not a diagnosis. It is a reason to check in with a doctor, with the evidence
           already in hand.
         </p>
       </>
@@ -150,7 +159,7 @@ const sections: GuideSection[] = [
       <>
         <p>
           Smartwatches compare you with averages and describe the present. A twin is built from
-          your own daily signals and your medical history, and watches for drift away from your
+          your own daily signals and your medical history, and watches for changes from your
           own normal.
         </p>
         <ul>

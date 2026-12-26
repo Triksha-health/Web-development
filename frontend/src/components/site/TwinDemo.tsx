@@ -35,7 +35,7 @@ const HEADLINES = [
 const CHIPS = [
   ["No alert. Nothing to share."],
   ["No alert yet. Still watching."],
-  ["Shared with your cardiologist", "Family notified on high risk", "30-day report"],
+  ["PDF sent to the doctor you added", "Family you chose notified", "30-day report"],
 ];
 
 export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
@@ -240,8 +240,7 @@ export default function TwinDemo({ onDayChange, twinSlot }: TwinDemoProps) {
           <DayScale day={day} />
         </div>
         <p className="mt-8 text-note text-navy-200 [text-wrap:pretty]">
-          Illustrative alert. The engine is in development. The numbers are examples, not real
-          patient data or a measurement of how Triksha performs.
+          The numbers are examples, not real patient data or a measurement of how Triksha performs.
         </p>
       </div>
     </div>

@@ -13,7 +13,8 @@ export default function Hero() {
     // Below that the two stack (see .hero-full in motion.css).
     <section id="top" className="hero-dark hero-full lg:flex lg:items-center">
       <div className="hero-text relative z-10 flex flex-col gap-6 pb-6 pt-10 lg:w-[50%] lg:gap-7 lg:pb-16 lg:pt-6">
-        <p className="hero-in text-copy font-medium text-navy-100" style={step(0)}>
+        {/* The tagline: the heading font in cream, so it reads as a line of its own. */}
+        <p className="hero-in font-display text-minor text-cream lg:text-subheading" style={step(0)}>
           They whisper before they shout
         </p>
         {/* Sized so each half sits on one line from 1024px up. It also follows
@@ -33,9 +34,9 @@ export default function Hero() {
           className="hero-in max-w-[30em] text-copy text-navy-100 [text-wrap:pretty]"
           style={step(3)}
         >
-          Triksha is a personal digital twin for your heart health. A wristband senses your
-          body every day, your Health Book remembers every report, and the twin warns you,
-          and the people you choose, when something starts to drift.
+          Triksha is a self-adaptive digital twin for your heart health. A wristband senses
+          your body every day, your Health Book remembers every report, and the twin warns
+          you, and the people you choose, when something starts to change.
         </p>
         <div className="hero-in flex flex-wrap items-center gap-3 pt-1" style={step(4)}>
           <Link to="/#waitlist" className="cta cta-blue" data-magnetic>
@@ -55,26 +56,17 @@ export default function Hero() {
         </div>
 
         <div className="absolute inset-x-0 top-1 flex flex-col items-center gap-0.5 whitespace-nowrap text-note lg:left-auto lg:right-[var(--page-pad)] lg:top-[calc(var(--nav-h)+20px)] lg:items-end">
+          <span className="text-navy-200">Digital twin</span>
           <span className="relative flex justify-center text-label font-semibold lg:justify-end">
             <span className="sig-calm text-[#8ce0ad]">Within your normal</span>
             <span className="sig-drift absolute inset-x-0 top-0 text-center text-[#ffb866] lg:text-right">
-              Drifting
+              Early signal
             </span>
           </span>
-          <span className="text-navy-200">Digital twin, illustration</span>
         </div>
 
         <HeroAlertCard className="absolute bottom-0 left-0 w-[min(340px,100%)] lg:bottom-10 lg:left-auto lg:right-[var(--page-pad)]" />
       </div>
-
-      {/* Where Triksha stands, said plainly on the first screen. */}
-      <p
-        className="hero-in hero-note relative z-10 pb-10 text-note text-navy-200 lg:absolute lg:bottom-10 lg:left-0 lg:pb-0"
-        style={step(5)}
-      >
-        In development. First hospital pilot being planned. <br className="hidden lg:block" />
-        Not yet a certified medical device.
-      </p>
     </section>
   );
 }

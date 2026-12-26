@@ -39,7 +39,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Is a digital twin a 3D copy of my heart?",
-        a: "Some research twins are: they are built from heart scans. Triksha’s twin is not. It is a model of how your daily signals and your medical history normally behave. The figure on the Triksha website is an illustration.",
+        a: "Some research twins are: they are built from heart scans. Triksha’s twin is not. It is a model of how your daily signals and your medical history normally behave.",
       },
       {
         q: "Can a digital twin diagnose heart disease?",
@@ -47,7 +47,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "How is a digital twin different from a smartwatch?",
-        a: "Smartwatches compare you with averages and describe the present. A twin is built from your own daily signals and your medical history, and watches for drift away from your own normal.",
+        a: "Smartwatches compare you with averages and describe the present. A twin is built from your own daily signals and your medical history, and watches for changes from your own normal.",
       },
       {
         q: "Are cardiac digital twins used in hospitals today?",
@@ -61,7 +61,7 @@ export const GUIDES: Guide[] = [
     heading: "How Triksha works",
     title: "How Triksha works: wristband, Health Book and twin",
     description:
-      "How Triksha works, step by step: a wristband reads daily signals, the Health Book keeps every report, and a digital twin flags drift from your own normal.",
+      "How Triksha works, step by step: a wristband reads daily signals, the Health Book keeps every report, and a digital twin flags changes from your own normal.",
     published: "2026-12-10",
     updated: "2026-12-26",
     faqs: [
@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Can I use Triksha today?",
-        a: "Not yet. The first sensor is built and tested and the Health Book is working, but drift detection and the twin are still in development. Join the waitlist and we will email you when family plans open.",
+        a: "Not yet. The first sensor is built and tested and the Health Book is working, but the early signal engine and the twin are still in development. Join the waitlist and we will email you when Triksha is ready.",
       },
     ],
   },
@@ -93,7 +93,7 @@ export const GUIDES: Guide[] = [
     heading: "Triksha for cardiologists and clinical partners",
     title: "Triksha for cardiologists and clinical partners",
     description:
-      "What Triksha gives a cardiologist: a one-page summary of a patient’s drift with the supporting signals. Now seeking hospitals and cardiologists for a first pilot.",
+      "What Triksha gives a cardiologist: a one-page summary of what changed for a patient, with the supporting signals. Now seeking hospitals and cardiologists for a first pilot.",
     published: "2026-12-10",
     updated: "2026-12-26",
     faqs: [
@@ -103,7 +103,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Will I have to monitor patients through Triksha?",
-        a: "No. You receive a summary only when a patient chooses to share one. It is meant for review at a visit, or sooner if there are symptoms.",
+        a: "No. You receive a summary only when a patient shares one with you, or has added you to their alerts. It is meant for review at a visit, or sooner if there are symptoms.",
       },
       {
         q: "Do I need new software to read a summary?",

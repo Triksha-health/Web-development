@@ -11,7 +11,7 @@ const step = (i: number) => ({ "--i": i }) as CSSProperties;
 const ROWS = [
   {
     title: "Someone in your family just had a heart scare",
-    body: "The next twelve months are when families decide what to do about it. Triksha gives you something to do every day, not just at the next appointment.",
+    body: "The months after are when families decide what to do about it. Triksha gives you something to do every day, not just at the next appointment.",
     light: { "--sx": "61%", "--sy": "45%", "--rx": "27%", "--ry": "120%" },
   },
   {

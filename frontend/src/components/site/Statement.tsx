@@ -83,8 +83,7 @@ export default function Statement() {
           </div>
 
           <figcaption className="text-note text-muted">
-            Illustration. Alerts that say little, and one that says what changed, for how
-            long, and what to do.
+            Alerts that say little, and one that says what changed, for how long, and what to do.
           </figcaption>
         </figure>
       </div>

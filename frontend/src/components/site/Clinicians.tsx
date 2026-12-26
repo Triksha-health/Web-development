@@ -6,7 +6,7 @@ const step = (i: number) => ({ "--i": i }) as CSSProperties;
 const POINTS = [
   {
     title: "One-page summary",
-    body: "A PDF with the drift, its timeline and the supporting signals. Readable in a minute, ready for the file.",
+    body: "A PDF with the change, its timeline and the supporting signals. Readable in a minute, ready for the file.",
   },
   {
     title: "Evidence, not a black box",
@@ -52,7 +52,7 @@ export default function Clinicians() {
                 src="/img/summary-sample-900.webp"
                 srcSet="/img/summary-sample-900.webp 900w, /img/summary-sample-1800.webp 1800w"
                 sizes="(min-width: 1440px) 660px, (min-width: 1024px) 48vw, 82vw"
-                alt="Sample one-page Triksha cardiac drift summary, with three signal charts, a table of signals and a timeline"
+                alt="Sample one-page Triksha cardiac change summary, with three signal charts, a table of signals and a timeline"
                 width={1800}
                 height={2547}
                 loading="lazy"
