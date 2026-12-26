@@ -80,6 +80,10 @@ function change(now: number, before: number | undefined | null): number | null {
   return Math.round(((now - before) / before) * 100);
 }
 
+/** The share of visitors who joined, from 0 to 1. Null when nobody visited. */
+const joinedShare = (p: { visitors: number; signups: number } | null): number | null =>
+  p && p.visitors > 0 ? p.signups / p.visitors : null;
+
 function Delta({ pct, days }: { pct: number | null; days: number }) {
   if (pct === null) return null;
   const up = pct > 0;
@@ -354,9 +358,10 @@ export default function AdminWaitlist() {
     navigate("/admin/login", { replace: true });
   };
 
-  const rate =
-    analytics && analytics.visitors > 0 ? `${((analytics.signups / analytics.visitors) * 100).toFixed(1)}%` : "No data";
-
+  const share = joinedShare(analytics);
+  const rate = share === null ? "No data" : `${(share * 100).toFixed(1)}%`;
+  // The card shows a share, so it is compared with the share before, not with the number of sign-ups.
+  const rateChange = share === null ? null : change(share, joinedShare(analytics?.previous ?? null));
 
   const h2 = "a-title text-subheading";
   const th = "a-label px-6 py-3 !text-[color:var(--a-mute)]";
@@ -438,7 +443,7 @@ export default function AdminWaitlist() {
                   note={`${num(analytics.signups)} sign-ups from ${num(analytics.visitors)} visitors`}
                   dot="var(--a-teal)"
                 >
-                  <Delta pct={change(analytics.signups, analytics.previous?.signups)} days={analytics.days} />
+                  <Delta pct={rateChange} days={analytics.days} />
                 </Stat>
               </dl>
 
