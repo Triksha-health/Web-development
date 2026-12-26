@@ -11,6 +11,7 @@ import TermsPage from "./pages/TermsPage";
 import DigitalTwinGuide from "./pages/DigitalTwinGuide";
 import HowItWorksPage from "./pages/HowItWorksPage";
 import CardiologistsPage from "./pages/CardiologistsPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 import PrivateAdminRoute from "./pages/PrivateAdminRoute";
 import { initAnalytics } from "./lib/analytics";
@@ -50,6 +51,8 @@ function App() {
         {/* Old addresses: the story and the team now live on the homepage. */}
         <Route path="teams" element={<Navigate to="/#about" replace />} />
         <Route path="about" element={<Navigate to="/#about" replace />} />
+        {/* Any address that does not exist. */}
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* Admin Routes */}
@@ -65,9 +68,6 @@ function App() {
       />
 
       <Route path="/admin" element={<Navigate to="/admin/waitlist" replace />} />
-
-      {/* Catch all */}
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>
   );

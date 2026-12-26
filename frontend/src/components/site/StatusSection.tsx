@@ -4,8 +4,8 @@ import SensorStage from "./SensorStage";
 const STATUS = [
   { item: "Wristband sensor, version 1", state: "Built & tested", tone: "text-status-done", line: "is-done" },
   { item: "Health Book", state: "Working", tone: "text-status-done", line: "is-done" },
-  { item: "Early signal engine", state: "In development", tone: "text-status-wip", line: "is-wip" },
-  { item: "Twin simulation", state: "In development", tone: "text-status-wip", line: "is-wip" },
+  { item: "Early signal engine", state: "Building now", tone: "text-status-wip", line: "is-wip" },
+  { item: "Twin simulation", state: "Building now", tone: "text-status-wip", line: "is-wip" },
   { item: "Hospital pilot & regulatory review", state: "Next", tone: "text-body", line: "is-next" },
 ];
 

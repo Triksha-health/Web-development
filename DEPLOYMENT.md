@@ -21,7 +21,7 @@ There is a second Azure Web App called `Triksha` (App Service plan `ASP-Web-a6a0
   - build command: `npm run build`
   - published folder: `dist`
   - security headers for every page. The website calls the backend directly, at the address in `VITE_API_URL`; Netlify does not pass requests on
-  - every page that is not prerendered falls back to `app.html`
+  - the team pages and `/unsubscribe` use `app.html`; any other address that does not exist gets `404.html`
 
 Some settings are kept only in the Netlify dashboard, not in this repository. If the Netlify site is ever set up again from scratch, these must be entered by hand. Fill these in from the dashboard (Site configuration) so they are on record:
 

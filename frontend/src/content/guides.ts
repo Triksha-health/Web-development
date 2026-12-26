@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
     heading: "What is a cardiac digital twin?",
     title: "What is a cardiac digital twin? | Triksha",
     description:
-      "A cardiac digital twin is a computer model of one person’s heart health, kept up to date with their own data. What it is, the kinds that exist, and what it cannot do.",
+      "A cardiac digital twin is a computer model of one person’s heart health, kept up to date with their own data. The kinds that exist and what they cannot do.",
     published: "2026-12-10",
     updated: "2026-12-26",
     faqs: [
@@ -43,7 +43,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Can a digital twin diagnose heart disease?",
-        a: "No. Triksha is in development, is not a certified medical device, and does not diagnose, treat or prevent any disease. Its purpose is to help you notice change early and reach the right doctor sooner.",
+        a: "No. Triksha is not a certified medical device, and does not diagnose, treat or prevent any disease. Its purpose is to help you notice change early and reach the right doctor sooner.",
       },
       {
         q: "How is a digital twin different from a smartwatch?",
@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Can I use Triksha today?",
-        a: "Not yet. The first sensor is built and tested and the Health Book is working, but the early signal engine and the twin are still in development. Join the waitlist and we will email you when Triksha is ready.",
+        a: "Not yet. The first sensor is built and tested and the Health Book is working, but we are still building the early signal engine and the twin. Join the waitlist and we will email you when Triksha is ready.",
       },
     ],
   },
@@ -93,13 +93,13 @@ export const GUIDES: Guide[] = [
     heading: "Triksha for cardiologists and clinical partners",
     title: "Triksha for cardiologists and clinical partners",
     description:
-      "What Triksha gives a cardiologist: a one-page summary of what changed for a patient, with the supporting signals. Now seeking hospitals and cardiologists for a first pilot.",
+      "A one-page summary of what changed for a patient, with the supporting signals. Triksha is seeking hospitals and cardiologists for a first pilot.",
     published: "2026-12-10",
     updated: "2026-12-26",
     faqs: [
       {
         q: "Is Triksha a cleared medical device?",
-        a: "No. It is in development and is not yet cleared by CDSCO. It makes no clinical claim, and a summary supports your clinical judgement without replacing it.",
+        a: "No. It is not a certified medical device and is not yet cleared by CDSCO. It makes no clinical claim, and a summary supports your clinical judgement without replacing it.",
       },
       {
         q: "Will I have to monitor patients through Triksha?",

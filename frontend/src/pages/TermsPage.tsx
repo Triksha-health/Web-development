@@ -38,9 +38,9 @@ const sections: LegalSection[] = [
           the contact form to ask for urgent help. Nobody watches them for emergencies.
         </p>
         <p>
-          Triksha is in development and is <strong>not a certified medical device</strong>. It is
-          not yet cleared by CDSCO, India’s medical device regulator. It does not diagnose, treat
-          or prevent any disease, and it does not replace your doctor.
+          Triksha is <strong>not a certified medical device</strong>. It is not yet cleared by
+          CDSCO, India’s medical device regulator. It does not diagnose, treat or prevent any
+          disease, and it does not replace your doctor.
         </p>
         <p>
           Nothing on this website is medical advice, and using it does not make you our patient.
@@ -232,7 +232,7 @@ function TermsPage() {
       intro="The terms for using this website, joining the waitlist and writing to us."
       updated="26 December 2026"
       inShort={[
-        "Triksha is in development. It is not a certified medical device and nothing here is medical advice.",
+        "Triksha is not a certified medical device and nothing here is medical advice.",
         "Joining the waitlist is free and does not commit you to buy anything.",
         "The alerts, charts and numbers on this website are examples, not real patient data.",
         "The product will have its own terms. In an emergency, call 112.",

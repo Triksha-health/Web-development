@@ -52,11 +52,29 @@
   status = 301
   force = true
 
-# The homepage, /privacy and /terms are prerendered to real HTML files at
-# build time (scripts/prerender.mjs), and Netlify serves those directly.
-# Every other route falls back to the plain app shell. It must be app.html,
-# not index.html: index.html now contains the homepage's HTML.
+# The public pages are prerendered to real HTML files at build time
+# (scripts/prerender.mjs), and Netlify serves those directly. The team pages
+# and /unsubscribe use the plain app shell. It must be app.html, not
+# index.html: index.html contains the homepage's HTML. A new page that is not
+# prerendered needs its own rule here.
 [[redirects]]
-  from = "/*"
+  from = "/admin"
   to = "/app.html"
   status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/unsubscribe"
+  to = "/app.html"
+  status = 200
+
+# Every other address does not exist. Say so with a real 404 status, so search
+# engines do not list it.
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

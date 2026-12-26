@@ -44,7 +44,7 @@ export const FAQS: FaqItem[] = [
   },
   {
     q: "Is Triksha a medical device? Can it replace my doctor?",
-    a: "No to both. Triksha is in development, is not a certified medical device and is not yet cleared by CDSCO. It does not diagnose or treat any condition, and it never replaces your doctor. Its job is to help you notice early and get to the right doctor sooner.",
+    a: "No to both. Triksha is not a certified medical device and is not yet cleared by CDSCO. It does not diagnose or treat any condition, and it never replaces your doctor. Its job is to help you notice early and get to the right doctor sooner.",
   },
   {
     q: "How is this different from a smartwatch?",

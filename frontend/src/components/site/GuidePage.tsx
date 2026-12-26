@@ -118,9 +118,11 @@ export default function GuidePage({ guide, kicker, intro, inShort, sections: wri
               role="note"
               className="rounded-[22px] border border-status-dot/50 bg-canvas-paper px-5 py-4 text-label text-body"
             >
-              <strong className="font-semibold text-status-wip">Triksha is in development.</strong>{" "}
-              It is not a certified medical device and does not diagnose, treat or prevent any
-              disease. Nothing on this page is medical advice.
+              <strong className="font-semibold text-status-wip">
+                Triksha is not a certified medical device.
+              </strong>{" "}
+              It does not diagnose, treat or prevent any disease. Nothing on this page is medical
+              advice.
             </div>
 
             <div className="flex flex-col gap-4 border-t border-line pt-8">

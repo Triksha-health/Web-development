@@ -11,8 +11,10 @@
  *   dist/privacy.html        prerendered, served at /privacy
  *   dist/terms.html          prerendered, served at /terms
  *   dist/<guide>.html        one per reading page in src/content/guides.ts
- *   dist/app.html            the plain app shell, served for every other
- *                            route (sign in, admin, ...) via netlify.toml
+ *   dist/404.html            "Page not found", served with a 404 status for
+ *                            addresses that do not exist (netlify.toml)
+ *   dist/app.html            the plain app shell, served for the team pages
+ *                            and /unsubscribe (netlify.toml)
  *   dist/sitemap.xml         generated from the same route list
  *
  * Each prerendered page also gets its structured data (JSON-LD) in the head.
@@ -50,11 +52,12 @@ if (!template.includes(ROOT_TAG)) {
 }
 
 // Keep a copy of the shell for routes that are not prerendered (the team
-// pages, old addresses that forward to the homepage, mistyped links). None
-// of those should appear in search results, so the copy says so.
+// pages and /unsubscribe). None of those should appear in search results, so
+// the copy says so.
 const ROBOTS_TAG = /<meta\s+name="robots"[^>]*>/;
 if (!ROBOTS_TAG.test(template)) throw new Error("prerender: robots meta tag not found in dist/index.html");
-writeFileSync(join(dist, "app.html"), template.replace(ROBOTS_TAG, '<meta name="robots" content="noindex, follow" />'));
+const NO_INDEX = '<meta name="robots" content="noindex, follow" />';
+writeFileSync(join(dist, "app.html"), template.replace(ROBOTS_TAG, NO_INDEX));
 
 const { render, PAGE_META, PRERENDER_ROUTES, SITE_URL, structuredData } = await import(
   pathToFileURL(join(ssrDir, "entry-server.js")).href
@@ -117,6 +120,22 @@ for (const route of PRERENDER_ROUTES) {
   writeFileSync(join(dist, outFile), html);
   console.log(`prerendered ${route.padEnd(10)} ${(html.length / 1024).toFixed(1)} kB`);
 }
+
+// "Page not found". It has no address of its own, so it carries no canonical
+// link, no preview picture to load early and no structured data.
+const notFound = render("/404");
+if (!notFound.includes("Page not found") || !notFound.includes("<footer")) {
+  throw new Error("prerender: the page-not-found page did not render");
+}
+writeFileSync(
+  join(dist, "404.html"),
+  template
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Page not found | Triksha</title>")
+    .replace(ROBOTS_TAG, NO_INDEX)
+    .replace(/\s*<link\s+rel="canonical"[^>]*>/, "")
+    .replace(/\s*<link rel="preload" as="image"[^>]*>/, "")
+    .replace(ROOT_TAG, () => `<div id="root" data-prerendered="/404">${notFound}</div>`)
+);
 
 const today = new Date().toISOString().slice(0, 10);
 const sitemap =
