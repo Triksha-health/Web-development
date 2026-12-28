@@ -75,7 +75,7 @@ function Navbar({ scrolled, onDark = false }: NavbarProps) {
               itself is never altered to make it clearer: the bar behind it is kept
               near black (see .site-nav) and the logo is shown large. */}
           <img
-            src="/img/logo-triksha-on-dark.webp"
+            src="/img/logo-triksha-on-dark.svg"
             alt="Triksha"
             width={472}
             height={219}

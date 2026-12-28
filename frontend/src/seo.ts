@@ -77,7 +77,7 @@ export function structuredData(route: string): object | null {
     legalName: "VTY Triksha Health Tech Pvt Ltd",
     url: SITE_URL + "/",
     logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-touch-icon.png` },
-    image: `${SITE_URL}/og-image.jpg?v=4`,
+    image: `${SITE_URL}/og-image.jpg?v=5`,
     description:
       "Triksha is building a self-adaptive digital twin for heart health: a wristband that reads the body every day, a Health Book that keeps every report, and a model that flags early changes from a person’s own normal. Not a certified medical device.",
     address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", postalCode: "500072", addressCountry: "IN" },
@@ -162,7 +162,7 @@ export function structuredData(route: string): object | null {
         datePublished: `${guide.published}T09:00:00+05:30`,
         dateModified: `${guide.updated}T09:00:00+05:30`,
         inLanguage: "en-IN",
-        image: `${SITE_URL}/og-image.jpg?v=4`,
+        image: `${SITE_URL}/og-image.jpg?v=5`,
         author: { "@id": id("organization") },
         publisher: { "@id": id("organization") },
         mainEntityOfPage: { "@id": `${url}#webpage` },
