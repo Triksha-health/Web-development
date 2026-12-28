@@ -372,7 +372,7 @@ export default function AdminWaitlist() {
         <header className="glass-panel flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-5">
             <Link to="/" aria-label="Triksha home" className="flex-none">
-              <img src="/img/logo-triksha-on-dark.webp" alt="Triksha" width={472} height={219} className="h-[44px] w-auto" />
+              <img src="/img/logo-triksha-on-dark.svg" alt="Triksha" width={472} height={219} className="h-[44px] w-auto" />
             </Link>
             <span aria-hidden="true" className="hidden h-9 w-px bg-white/15 sm:block" />
             <div className="flex flex-col gap-0.5">

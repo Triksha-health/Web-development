@@ -73,7 +73,7 @@ export default function EndingMark({ className = "" }: { className?: string }) {
     <div ref={ref} className={`ending-mark relative ${className}`} aria-hidden="true">
       {load && (
         <Suspense fallback={null}>
-          <ParticleShapeScene shape="cloud" mix={mix} logoSrc="/img/logo-triksha-on-dark.webp" />
+          <ParticleShapeScene shape="cloud" mix={mix} logoSrc="/img/logo-triksha-on-dark.svg" />
         </Suspense>
       )}
     </div>

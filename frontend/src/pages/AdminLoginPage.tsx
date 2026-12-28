@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
     <div className="admin-stage flex flex-col">
       <header className="site-wrap flex items-center justify-between py-6">
         <Link to="/" aria-label="Triksha home">
-          <img src="/img/logo-triksha-on-dark.webp" alt="Triksha" width={472} height={219} className="h-[52px] w-auto" />
+          <img src="/img/logo-triksha-on-dark.svg" alt="Triksha" width={472} height={219} className="h-[52px] w-auto" />
         </Link>
         <Link to="/" className="glass-btn">
           Back to the website

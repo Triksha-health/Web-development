@@ -13,7 +13,7 @@ function Footer() {
         <div className="flex flex-col gap-12 border-t border-white/10 pt-14 lg:flex-row lg:justify-between lg:gap-16 lg:pt-20">
           <div className="flex flex-col gap-6">
             <img
-              src="/img/logo-triksha-on-dark.webp"
+              src="/img/logo-triksha-on-dark.svg"
               alt="Triksha"
               width={472}
               height={219}
